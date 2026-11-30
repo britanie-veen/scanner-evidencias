@@ -37,7 +37,7 @@
   .panel { display: none; }
   .panel.active { display: block; }
 
-  /* Tablero — calendario semanal (Lun–Vie) */
+  /* Tablero — calendario semanal (Lun–Sáb) */
   .tablero { width: 100%; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
   .tablero-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; background: var(--black); color: var(--white); }
   .tablero-titulo { font-size: 16px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; text-align: center; flex: 1; }
@@ -339,7 +339,7 @@
       <div class="filtro-canal" id="cmp-filtro"></div>
       <div class="tablero-body" id="cmp-body"><p style="padding:16px;text-align:center;color:var(--muted);font-size:12px;">Cargando…</p></div>
     </div>
-    <p class="nota">Por semana (Lun–Vie) y canal: cuántas etiquetas <b>faltan</b> (se escanearon en Marketplace pero NO en Tráfico) cada día. Elige un canal arriba para verlo solo (enviadas · entregadas · faltan). Toca un día para ver el detalle de las etiquetas que no machearon; ahí puedes cerrarlas una por una o todas las del día con un solo botón.</p>
+    <p class="nota">Por semana (Lun–Sáb) y canal: cuántas etiquetas <b>faltan</b> (se escanearon en Marketplace pero NO en Tráfico) cada día. Elige un canal arriba para verlo solo (enviadas · entregadas · faltan). Toca un día para ver el detalle de las etiquetas que no machearon; ahí puedes cerrarlas una por una o todas las del día con un solo botón.</p>
   </div>
 
   <!-- 🆕 SALIDAS DE TRÁFICO (17-nov-2026): lo que entrega Rodrigo cada mes, con Descargar Excel en su formato -->
@@ -465,7 +465,7 @@ function fechaKey_(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function tituloSemana_(lunes) {
-  const vie = new Date(lunes); vie.setDate(vie.getDate() + 4);
+  const vie = new Date(lunes); vie.setDate(vie.getDate() + 5);   // 30-nov: la semana llega al sábado (pedido de Karla)
   return 'Semana ' + lunes.getDate() + '–' + vie.getDate() + ' ' + MESES[vie.getMonth()];
 }
 function renderCal_(bodyId, data) {
@@ -560,7 +560,7 @@ function renderComp_(data) {
   if (!data || !data.dias) { body.innerHTML = '<p style="padding:16px;text-align:center;color:var(--muted);font-size:12px;">Sin datos</p>'; return; }
   window._cmpData = data;
   if (cmpCanal) { renderCompCanal_(data, cmpCanal); return; }
-  // tabla: filas = días (Lun–Vie), columnas = canales, celda = FALTAN de ese día/canal
+  // tabla: filas = días (Lun–Sáb), columnas = canales, celda = FALTAN de ese día/canal
   let html = '<table class="comp"><thead><tr><th class="canal" style="text-align:left;">Día</th>';
   CANALES.forEach(function (ch) { html += '<th>' + (LABELS[ch] || ch) + '</th>'; });
   html += '<th>Faltan</th></tr></thead><tbody>';

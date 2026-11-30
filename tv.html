@@ -59,7 +59,7 @@ footer .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin
 <header><span class="logo">00</span><h1>Remisiones del almacén<small id="sub">cargando…</small></h1>
 <div class="kpis" id="kpis"></div></header>
 <main id="main"><div class="empty" style="grid-column:1/-1;color:var(--muted)">Cargando remisiones…</div></main>
-<footer><span>Arriba: avance del escaneo de Marketplace (columna Listo); al 100% la remisión baja a «Por entregar» · Abajo: lo que falta entregar a Tráfico (columna Entregado); al 100% sale del tablero · ML y Amazon salen el mismo día, los demás en 2 días hábiles</span><span>CERO HUMO. CERO ATAJOS.</span></footer>
+<footer><span>Cada remisión trae sus dos avances: Marketplace (columna Listo) y Tráfico (columna Entregado) · al 100% de Marketplace baja a «Por entregar»; al 100% de Tráfico sale del tablero · ML y Amazon salen el mismo día, los demás en 2 días hábiles</span><span>CERO HUMO. CERO ATAJOS.</span></footer>
 <script>
 const URL_MOTOR='https://script.google.com/macros/s/AKfycbzyt2_OBXDiGStpeyTAkQGBAG_wWGI_GP24swuGLcAI1S9LnCWwEmhPHQul2CGsDw/exec';
 const CANALES=[['ml','Mercado Libre','#FFE600','#0D0D0D'],['amazon','Amazon','#FF9900','#0D0D0D'],['tiktok','TikTok','#6A1B9A','#FFFFFF'],['shein','SHEIN','#111111','#FFFFFF'],['walmart','Walmart','#6EC6FF','#0D0D0D']];
@@ -76,7 +76,10 @@ function vence_(lim,hoy){const n=diasEntre_(hoy,lim);const d=fecha_(lim);const c
   if(n===0)return{cls:'roja',txt:'⚠ VENCE HOY',corto:'hoy',venc:false};
   return{cls:n===1?'amb':'',txt:'📅 vence '+(n===1?'mañana':'en '+n+' días')+' · '+cuando,corto:cuando,venc:false};}
 function pct_(a,b){return b?Math.floor(a*100/b):0;}
-function ring_(a,b){const p=pct_(a,b),C=276.5;return '<div class="rings"><div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/><circle cx="55" cy="55" r="44" class="fg" style="stroke:#00A86B;stroke-dasharray:'+C+';stroke-dashoffset:'+(C*(1-p/100)).toFixed(1)+'"/></svg><div class="ring-txt"><b>'+p+'%</b><small>'+a+' / '+b+'</small></div><div class="ring-lbl">Marketplace</div></div></div>';}
+function ring_(a,b,lbl,color){const C=276.5;
+  if(a==null)return '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/></svg><div class="ring-txt"><b>–</b><small>sin dato</small></div><div class="ring-lbl">'+lbl+'</div></div>';
+  const p=pct_(a,b);return '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/><circle cx="55" cy="55" r="44" class="fg" style="stroke:'+color+';stroke-dasharray:'+C+';stroke-dashoffset:'+(C*(1-p/100)).toFixed(1)+'"/></svg><div class="ring-txt"><b>'+p+'%</b><small>'+a+' / '+b+'</small></div><div class="ring-lbl">'+lbl+'</div></div>';}
+function rings_(r){return '<div class="rings">'+ring_(r.esc,r.total,'Marketplace','#00A86B')+ring_(r.ent,r.total,'Tráfico','#1A6DFF')+'</div>';}
 function pintar(d){
   const hoy=d.hoy,porCanal={};let abiertas=0,vencidas=0,tot=0,escT=0,entT=0,hayEnt=false;
   CANALES.forEach(function(c){porCanal[c[0]]={emp:[],traf:[]};});
@@ -95,7 +98,7 @@ function pintar(d){
     let h='<section class="tv"><div class="cab" style="background:'+c[2]+';color:'+c[3]+'"><h2>'+c[1]+'</h2><span class="cnt">'+P.emp.length+'<small>por empacar</small></span></div>';
     if(!P.emp.length)h+='<div class="empty"><div class="big-ok">✓</div>Todo escaneado</div>';
     else{const r=P.emp[0],emp=r.esc>0;
-      h+='<div class="actual '+(emp?'mkp':'falta')+'"><div class="lbl">Remisión actual</div><div class="num">'+esc(r.rem)+'</div><div class="estado">'+(emp?'📦 Empacando':'⏳ Por empezar')+'</div><span class="vence '+r.v.cls+'">'+r.v.txt+'</span>'+ring_(r.esc,r.total)+'</div>';
+      h+='<div class="actual '+(emp?'mkp':'falta')+'"><div class="lbl">Remisión actual</div><div class="num">'+esc(r.rem)+'</div><div class="estado">'+(emp?'📦 Empacando':'⏳ Por empezar')+'</div><span class="vence '+r.v.cls+'">'+r.v.txt+'</span>'+rings_(r)+'</div>';
       const resto=P.emp.slice(1);
       if(resto.length){h+='<div class="lbl">En fila</div><div class="fila">'+resto.slice(0,4).map(function(q,i){const e2=q.esc>0;
         return '<div class="item '+(e2?'mkp':'falta')+(q.v.venc?' venc':'')+'"><span class="pos">'+(i+1)+'</span><span class="r">'+esc(q.rem)+'</span><span class="st">'+(e2?'📦 Empacando':'⏳ Por empezar')+'</span><span class="mini"><i style="width:'+pct_(q.esc,q.total)+'%"></i></span><span class="cnt2">'+q.esc+'/'+q.total+'</span><span class="dl '+(q.v.cls==='roja'?'roja':'')+'">'+q.v.corto+'</span></div>';}).join('')+

@@ -267,7 +267,7 @@
     <div><div class="g">Operación</div><div class="tabs">
       <button class="tab active" data-tab="avance" onclick="setTab('avance')">📋 Avance<span class="nuevo">NUEVO</span></button>
       <!-- (10-nov): botón de Marketplace quitado a pedido de Britanie (ya está Avance). El panel y su código se quedan por si se regresa. -->
-      <button class="tab" data-tab="trafico" onclick="setTab('trafico')">🚦 Tráfico</button>
+      <!-- (30-nov): botón de Tráfico quitado (junta con Karla): su cuadro semanal ahora es lo primero de Salidas. -->
       <button class="tab" data-tab="devoluciones" onclick="setTab('devoluciones')">↩️ Devoluciones</button>
     </div></div>
     <div><div class="g">Reportes</div><div class="tabs">
@@ -302,19 +302,6 @@
     <p class="nota">Guías escaneadas (evidencias subidas) por día y canal. El lunes arranca en cero solito.</p>
   </div>
 
-  <!-- TRÁFICO -->
-  <div class="panel" id="panel-trafico">
-    <div class="tablero">
-      <div class="tablero-head">
-        <button class="nav-btn" id="tra-prev" type="button">&#9664;</button>
-        <span class="tablero-titulo" id="tra-titulo">Semana</span>
-        <button class="nav-btn" id="tra-next" type="button">&#9654;</button>
-      </div>
-      <div class="tablero-body" id="tra-body"></div>
-    </div>
-    <p class="nota">Paquetes marcados como "entregados" (escaneados en Tráfico) por día y canal.</p>
-  </div>
-
   <!-- DEVOLUCIONES (19-oct) -->
   <div class="panel" id="panel-devoluciones">
     <div class="tablero">
@@ -344,6 +331,16 @@
 
   <!-- 🆕 SALIDAS DE TRÁFICO (17-nov-2026): lo que entrega Rodrigo cada mes, con Descargar Excel en su formato -->
   <div class="panel" id="panel-salidas">
+    <!-- 🆕 (30-nov-2026, junta con Karla): el cuadro semanal que vivía en la pestaña Tráfico ahora va primero aquí -->
+    <div class="tablero">
+      <div class="tablero-head">
+        <button class="nav-btn" id="tra-prev" type="button">&#9664;</button>
+        <span class="tablero-titulo" id="tra-titulo">Semana</span>
+        <button class="nav-btn" id="tra-next" type="button">&#9654;</button>
+      </div>
+      <div class="tablero-body" id="tra-body"></div>
+    </div>
+    <p class="nota" style="margin-bottom:22px">Resumen de la semana (Lun–Sáb): paquetes marcados como "entregados" (escaneados en Tráfico) por día y canal. Abajo, el mes completo día por día.</p>
     <div class="tablero">
       <div class="tablero-head">
         <button class="nav-btn" id="sal-prev" type="button">&#9664;</button>
@@ -445,11 +442,10 @@ const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','A
 function setTab(t) {
   document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === t); });
   document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + t); });
-  if (t === 'trafico' && !traCargado) { traCargado = true; cargarSemanaTra_(); }
   if (t === 'comparativo' && !cmpCargado) { cmpCargado = true; cargarSemanaCmp_(); }
   if (t === 'devoluciones' && !devCargado) { devCargado = true; cargarSemanaDev_(); }
   if (t === 'paquetes') Paquetes.abrir();
-  if (t === 'salidas') Salidas.abrir();   // 🆕 (17-nov)
+  if (t === 'salidas') { Salidas.abrir(); if (!traCargado) { traCargado = true; cargarSemanaTra_(); } }   // 🆕 (17-nov) · 30-nov: + cuadro semanal de Tráfico arriba
   if (t === 'envios' && !envCargado) { envCargado = true; cargarSemanaEnv_(); }   // 🆕 (10-nov)
 }
 

@@ -262,7 +262,7 @@
   .tab.active { background: var(--black); color: var(--white); }
   .vista { width: 100%; display: flex; flex-direction: column; align-items: center; }
 
-  /* 🆕 (18-sep): TABLERO DE TRÁFICO — calendario semanal (Lun–Vie), por día
+  /* 🆕 (18-sep): TABLERO DE TRÁFICO — calendario semanal (Lun–Sáb), por día
      y canal, leído del backend (?action=traficoSemana). Navegable semana a
      semana con ◀ ▶. Nada se borra: cada semana vive por su cuenta y el
      lunes arranca en cero solito. El día de hoy va resaltado. */
@@ -487,7 +487,7 @@ const historialEl = document.getElementById('historial');
 // todas formas ya no es lo que se necesita revisar al momento.
 const HISTORIAL_MAX_FILAS = 300;
 
-// 🆕 (18-sep): TABLERO DE TRÁFICO — calendario semanal (Lun–Vie) en su
+// 🆕 (18-sep): TABLERO DE TRÁFICO — calendario semanal (Lun–Sáb) en su
 // propio apartado (pestaña "Tablero"). Los datos viven por día/canal en el
 // backend (?action=traficoSemana); nada se pierde al recargar y el lunes
 // arranca en cero solito. Se navega semana a semana con ◀ ▶.
@@ -513,7 +513,7 @@ function fechaKey_(d) {
 }
 function tituloSemana_(lunes) {
   const vie = new Date(lunes);
-  vie.setDate(vie.getDate() + 4);
+  vie.setDate(vie.getDate() + 5);   // 30-nov: la semana llega al sábado
   return 'Semana ' + lunes.getDate() + '–' + vie.getDate() + ' ' + MESES_[vie.getMonth()];
 }
 

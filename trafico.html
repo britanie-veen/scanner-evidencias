@@ -593,11 +593,18 @@ function horaCorta() {
 // error — mismos nombres que usan las clases de result-card, para
 // reusar los mismos colores.
 function agregarHistorial(codigo, tipo, estadoTexto) {
-  contadorSesion++;
-  sessionCountEl.textContent = contadorSesion;
-
   const vecesAntes = vistosSesion.get(codigo) || 0;
   vistosSesion.set(codigo, vecesAntes + 1);
+
+  // 🆕 (30-nov, pedido de Karla): el contador de la sesión cuenta cada guía
+  // UNA sola vez. Ya no suman: los re-escaneos de la misma guía en esta
+  // sesión, los "No encontrado" ni los errores. El historial de abajo sí
+  // sigue mostrando todo, para que no se pierda el rastro.
+  const cuenta = (tipo === 'ok' || tipo === 'repetido' || tipo === 'cancelado') && vecesAntes === 0;
+  if (cuenta) {
+    contadorSesion++;
+    sessionCountEl.textContent = contadorSesion;
+  }
 
   if (historialEl.querySelector('.historial-vacio')) {
     historialEl.innerHTML = '';
@@ -652,6 +659,8 @@ function agregarHistorial(codigo, tipo, estadoTexto) {
 // pisa con otro — cada uno se procesa completo, de principio a fin, cada
 // resultado se muestra y se agrega al historial exactamente una vez.
 const CONCURRENCIA_MAX = 4;
+const DOBLE_LECTURA_MS = 3000;      // 🆕 (30-nov) ventana para ignorar la doble lectura de la pistola
+const ultimaLectura = new Map();    // codigo -> hora (ms) de su última lectura
 const cola = [];
 let trabajadoresActivos = 0;
 
@@ -808,6 +817,14 @@ input.addEventListener('keydown', function (e) {
   // escaneo anterior sigue en proceso.
   input.value = '';
   if (codigo) {
+    // 🆕 (30-nov, pedido de Karla): doble lectura de la pistola. Si el MISMO
+    // código llega otra vez en menos de 3 segundos, la segunda lectura se
+    // ignora: no va al motor, no suma y no ensucia el historial. Así tampoco
+    // pueden contarse dos veces como paquete nuevo en el tablero semanal.
+    const ahora = Date.now();
+    const antes = ultimaLectura.get(codigo) || 0;
+    ultimaLectura.set(codigo, ahora);
+    if (ahora - antes < DOBLE_LECTURA_MS) return;
     cola.push(codigo);
     procesarCola_();
   }

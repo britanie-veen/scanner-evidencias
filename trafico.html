@@ -416,6 +416,13 @@
     color: var(--red);
     margin-top: 2px;
   }
+
+  /* 🆕 (30-nov-2026, junta con Karla): modo CANCELADAS */
+  .btn-cancel { display:block; width:100%; margin:0 0 12px; padding:12px; font-family:inherit; font-size:12px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; background:transparent; color:var(--red); border:2px solid var(--red); border-radius:4px; cursor:pointer; }
+  .aviso-cancel { display:none; margin:0 0 12px; padding:12px; background:var(--red); color:#fff; font-size:13px; font-weight:700; text-align:center; border-radius:4px; line-height:1.5; }
+  body.modo-cancel .aviso-cancel { display:block; }
+  body.modo-cancel .btn-cancel { background:var(--red); color:#fff; }
+  body.modo-cancel #scan-input { border-color:var(--red); }
 </style>
 </head>
 <body>
@@ -429,6 +436,8 @@
 
   <!-- ═══ VISTA ESCANEO ═══ -->
   <div id="vista-escaneo" class="vista">
+    <button type="button" class="btn-cancel" id="btn-cancel">✗ Escanear canceladas</button>
+    <div class="aviso-cancel">MODO CANCELADAS · cada etiqueta que escanees se marca "Cancelado" en Ventas y se resta del conteo de Tráfico.<br>Al terminar, toca "Volver a escaneo normal".</div>
     <input type="text" id="scan-input" autocomplete="off" autofocus placeholder="ESPERANDO ESCANEO...">
 
     <div class="result-card" id="result-card">
@@ -592,7 +601,7 @@ function horaCorta() {
 // el contador. `tipo` es una de: ok | repetido | cancelado | notfound |
 // error — mismos nombres que usan las clases de result-card, para
 // reusar los mismos colores.
-function agregarHistorial(codigo, tipo, estadoTexto) {
+function agregarHistorial(codigo, tipo, estadoTexto, noContar) {
   const vecesAntes = vistosSesion.get(codigo) || 0;
   vistosSesion.set(codigo, vecesAntes + 1);
 
@@ -600,7 +609,7 @@ function agregarHistorial(codigo, tipo, estadoTexto) {
   // UNA sola vez. Ya no suman: los re-escaneos de la misma guía en esta
   // sesión, los "No encontrado" ni los errores. El historial de abajo sí
   // sigue mostrando todo, para que no se pierda el rastro.
-  const cuenta = (tipo === 'ok' || tipo === 'repetido' || tipo === 'cancelado') && vecesAntes === 0;
+  const cuenta = !noContar && (tipo === 'ok' || tipo === 'repetido' || tipo === 'cancelado') && vecesAntes === 0;
   if (cuenta) {
     contadorSesion++;
     sessionCountEl.textContent = contadorSesion;
@@ -666,8 +675,61 @@ let trabajadoresActivos = 0;
 
 async function trabajador_() {
   while (cola.length) {
-    const codigo = cola.shift();
-    await procesarUnEscaneo_(codigo);
+    const item = cola.shift();
+    if (item.cancel) await procesarCancelada_(item.codigo);
+    else await procesarUnEscaneo_(item.codigo);
+  }
+}
+
+// 🆕 (30-nov-2026, junta con Karla): modo CANCELADAS. Al final del día Tráfico
+// toca el botón, escanea las etiquetas canceladas y vuelve al modo normal. Cada
+// escaneo guarda en la fila el modo que estaba activo AL MOMENTO del Enter, así
+// un cambio de modo nunca altera lo que ya venía en camino.
+let modoCancel = false;
+const btnCancel = document.getElementById('btn-cancel');
+btnCancel.addEventListener('click', function () {
+  modoCancel = !modoCancel;
+  document.body.classList.toggle('modo-cancel', modoCancel);
+  btnCancel.textContent = modoCancel ? '← Volver a escaneo normal' : '✗ Escanear canceladas';
+  input.placeholder = modoCancel ? 'ESCANEA LA CANCELADA...' : 'ESPERANDO ESCANEO...';
+});
+// Baja en 1 el día correspondiente del tablero semanal en memoria (si se está viendo).
+function restarTotalLocal_(channel, fecha) {
+  if (!semanaData || !semanaData.dias) return;
+  for (let i = 0; i < semanaData.dias.length; i++) {
+    const d = semanaData.dias[i];
+    if (d.fecha !== fecha || !(d.canales[channel] > 0)) continue;
+    d.canales[channel]--; d.total--; semanaData.totales[channel]--; semanaData.totalSemana--;
+    try { renderTablero_(); } catch (e) {}
+    return;
+  }
+}
+function mostrarCancelada(data) {
+  const nombreCanal = CHANNEL_LABELS[data.channel] || data.channel || '—';
+  if (data.resto) restarTotalLocal_(data.channel, data.fechaConteo);
+  let titulo = 'Cancelada', detalle = 'Marcada "Cancelado" en Ventas (' + data.filas + (data.filas === 1 ? ' fila' : ' filas') + ')';
+  if (data.yaCancelada && !data.estabaEntregado) { titulo = 'Ya estaba cancelada'; detalle = 'Ventas ya la tenía como Cancelado — no se cambió nada'; }
+  else if (data.resto) detalle += ' · se quitó "Entregado" y se restó 1 del conteo del ' + data.fechaConteo;
+  else if (data.estabaEntregado) detalle += ' · se quitó "Entregado"';
+  card.className = 'result-card cancelado';
+  card.innerHTML =
+    '<div class="state-icon">✗</div>' +
+    '<div class="result-title">' + titulo + '</div>' +
+    '<div class="result-code">' + data.tracking + '</div>' +
+    '<div class="result-detail">' + detalle + '</div>' +
+    '<span class="channel-badge">' + nombreCanal + '</span>';
+  agregarHistorial(data.tracking, 'cancelado', data.resto ? 'Cancelada · −1' : titulo, true);
+}
+async function procesarCancelada_(codigo) {
+  mostrarCargando(codigo);
+  try {
+    const res = await fetch(APPS_SCRIPT_URL + '?action=marcarCancelada&tracking=' + encodeURIComponent(codigo), { redirect: 'follow' });
+    const data = await res.json();
+    if (data.error) mostrarError(data.error, codigo);
+    else if (!data.found) mostrarNoEncontrado(data);
+    else mostrarCancelada(data);
+  } catch (err) {
+    mostrarError('Error de conexión: ' + err.message, codigo);
   }
 }
 
@@ -825,7 +887,7 @@ input.addEventListener('keydown', function (e) {
     const antes = ultimaLectura.get(codigo) || 0;
     ultimaLectura.set(codigo, ahora);
     if (ahora - antes < DOBLE_LECTURA_MS) return;
-    cola.push(codigo);
+    cola.push({ codigo: codigo, cancel: modoCancel });   // 30-nov: el modo viaja con el escaneo
     procesarCola_();
   }
 });

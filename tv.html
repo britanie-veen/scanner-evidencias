@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Remisiones · Almacén</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap');
+:root{--black:#0D0D0D;--white:#FFFFFF;--surface:#F5F5F5;--border:#E8E8E8;--muted:#999999;--amber:#C97A00;--amberbg:#FFF3E0;--red:#C00000;--redbg:#FDE8E8;--green:#00A86B;--greenbg:#E3F7EE;--blue:#1A6DFF;--bluebg:#E8F0FF}
+*{box-sizing:border-box} body{margin:0;background:var(--white);color:var(--black);font-family:'Montserrat',-apple-system,sans-serif;overflow:hidden}
+header{display:flex;align-items:center;gap:22px;padding:14px 28px;border-bottom:1px solid var(--border)}
+.logo{background:var(--black);color:var(--white);font-weight:900;font-size:26px;padding:4px 14px;border-radius:8px}
+header h1{margin:0;font-size:22px;font-weight:900} header h1 small{display:block;color:var(--muted);font-weight:300;font-size:14px;margin-top:2px}
+.kpis{margin-left:auto;display:flex;gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 16px;text-align:center;min-width:140px;display:flex;flex-direction:column;justify-content:center}
+.kpi b{display:block;font-size:34px;line-height:1;font-weight:900} .kpi span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-top:4px}
+.kpi.ok b{color:var(--green)} .kpi.bad b{color:var(--red)} .kpi.bad{background:var(--redbg);border-color:transparent}
+.kpi.glob{min-width:230px;text-align:left} .kpi.glob .row{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;margin:3px 0} .kpi.glob .row i{flex:1;height:8px;background:var(--border);border-radius:5px;overflow:hidden;display:block} .kpi.glob .row i b{display:block;height:100%;font-size:0} .kpi.glob .row em{font-style:normal;min-width:34px;text-align:right}
+main{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:18px 28px;height:calc(100vh - 86px)}
+.tv{background:var(--white);border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.cab{background:var(--c);color:var(--ct);display:flex;align-items:center;gap:10px;padding:12px 16px}
+.cab .ico{display:none;display:flex;align-items:center;justify-content:center}
+.cab h2{margin:0;font-size:19px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.cab .cnt{margin-left:auto;font-size:24px;font-weight:900;line-height:1;text-align:center} .cab .cnt small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.85}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#555;font-weight:700;padding:10px 16px 4px}
+.actual{margin:10px 12px 0;border-radius:14px;padding:12px 14px;border:2px solid var(--border);background:var(--white)}
+.actual .lbl{padding:0 0 4px}
+.actual.falta{background:var(--redbg);border-color:#F3B4B4} .actual.mkp{background:var(--amberbg);border-color:#F2D2A0} .actual.traf{background:var(--bluebg);border-color:#B9CFFF} .actual.ok{background:var(--greenbg);border-color:#BFE9D3}
+.num{font-size:46px;font-weight:900;line-height:1;letter-spacing:.02em;color:var(--black)}
+.estado{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:900;padding:6px 12px;border-radius:20px;background:var(--white)}
+.falta .estado{background:var(--red);color:#fff} .mkp .estado{background:var(--amber);color:#fff} .traf .estado{background:var(--blue);color:#fff} .ok .estado{background:var(--green);color:#fff}
+.vence{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--black)} .vence.roja{color:var(--red);font-weight:900;font-size:14px} .vence.amb{color:var(--amber);font-weight:900}
+.rings{display:flex;justify-content:space-around;margin-top:10px}
+.ring{position:relative;width:118px;text-align:center;background:var(--white);border-radius:14px;padding:4px 0 6px} .ring svg{width:110px;height:110px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11} .ring .bg{stroke:rgba(0,0,0,.08)} .ring .fg{stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring-txt{position:absolute;top:34px;left:0;right:0;line-height:1.05} .ring-txt b{display:block;font-size:24px;font-weight:900} .ring-txt small{font-size:11px;color:var(--muted);font-weight:700}
+.ring-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:900;margin-top:-6px}
+.fila{display:flex;flex-direction:column;gap:6px;padding:0 12px}
+.item{display:grid;grid-template-columns:22px 1fr auto;grid-template-areas:"pos r st" "pos mini mini" "pos cnt dl";align-items:center;gap:2px 8px;border:1px solid var(--border);border-left:5px solid var(--border);border-radius:10px;padding:7px 10px;background:var(--white)}
+.item.falta{border-left-color:var(--red)} .item.mkp{border-left-color:var(--amber)} .item.traf{border-left-color:var(--blue)} .item.venc{background:var(--redbg)}
+.item .pos{grid-area:pos;width:22px;height:22px;border-radius:50%;background:var(--black);color:var(--white);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.item .r{grid-area:r;font-size:20px;font-weight:900} .item .st{grid-area:st;font-size:11px;font-weight:700;color:var(--muted)}
+.item .mini{grid-area:mini;height:6px;background:var(--border);border-radius:4px;overflow:hidden;display:block} .item .mini i{display:block;height:100%;background:var(--green)}
+.item .cnt2{grid-area:cnt;font-size:11px;color:var(--muted);font-weight:700} .item .dl{grid-area:dl;font-size:11px;font-weight:700;text-align:right} .item .dl.roja{color:var(--red);font-weight:900}
+.mas{font-size:12px;color:var(--muted);text-align:center;font-weight:700}
+.empty{margin:auto;text-align:center;color:var(--green);font-size:20px;font-weight:900} .big-ok{font-size:70px;line-height:1}
+.done{margin:auto 12px 12px;background:var(--greenbg);border:1px solid #BFE9D3;border-radius:12px;padding:8px 12px} .done-row{display:flex;justify-content:space-between;font-size:18px;font-weight:900;color:var(--green)} .done-row small{font-size:11px;font-weight:400}
+footer{position:fixed;bottom:6px;left:28px;right:28px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:300}
+footer .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+
+.rings{justify-content:center}
+.traf-sec{margin:auto 12px 12px;border-top:2px solid var(--black);padding-top:8px}
+.traf-sec .lbl{padding:0 0 6px;color:var(--black)}
+.t-item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:6px}
+.t-item b{font-size:16px;font-weight:900} .t-item i{display:block;height:8px;background:var(--border);border-radius:5px;overflow:hidden} .t-item i u{display:block;height:100%;background:var(--blue)}
+.t-item em{font-style:normal;color:var(--muted);font-size:11px}
+.t-vacio{font-size:11px;color:var(--muted);font-weight:400}
+
+.aviso{position:fixed;top:6px;left:50%;transform:translateX(-50%);background:var(--redbg);color:var(--red);font-size:12px;font-weight:700;padding:4px 14px;border-radius:12px;display:none}
+.fila{overflow:hidden}
+</style></head><body>
+<div class="aviso" id="aviso"></div>
+<header><span class="logo">00</span><h1>Remisiones del almacén<small id="sub">cargando…</small></h1>
+<div class="kpis" id="kpis"></div></header>
+<main id="main"><div class="empty" style="grid-column:1/-1;color:var(--muted)">Cargando remisiones…</div></main>
+<footer><span>Arriba: avance del escaneo de Marketplace (columna Listo); al 100% la remisión baja a «Por entregar» · Abajo: lo que falta entregar a Tráfico (columna Entregado); al 100% sale del tablero · ML y Amazon salen el mismo día, los demás en 2 días hábiles</span><span>CERO HUMO. CERO ATAJOS.</span></footer>
+<script>
+const URL_MOTOR='https://script.google.com/macros/s/AKfycbzyt2_OBXDiGStpeyTAkQGBAG_wWGI_GP24swuGLcAI1S9LnCWwEmhPHQul2CGsDw/exec';
+const CANALES=[['ml','Mercado Libre','#FFE600','#0D0D0D'],['amazon','Amazon','#FF9900','#0D0D0D'],['tiktok','TikTok','#6A1B9A','#FFFFFF'],['shein','SHEIN','#111111','#FFFFFF'],['walmart','Walmart','#6EC6FF','#0D0D0D']];
+const MISMO_DIA={ml:1,amazon:1};
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fecha_(iso){const p=iso.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function iso_(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Fecha límite: ML y Amazon el mismo día; los demás 2 días hábiles (sábado y domingo no cuentan).
+function limite_(canal,iso){if(MISMO_DIA[canal])return iso;const d=fecha_(iso);let n=0;while(n<2){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)n++;}return iso_(d);}
+function diasEntre_(a,b){return Math.round((fecha_(b)-fecha_(a))/86400000);}
+function vence_(lim,hoy){const n=diasEntre_(hoy,lim);const d=fecha_(lim);const cuando=DIAS[d.getDay()]+' '+d.getDate();
+  if(n<0)return{cls:'roja',txt:'⚠ VENCIDA hace '+(-n)+(n===-1?' día':' días'),corto:'vencida',venc:true};
+  if(n===0)return{cls:'roja',txt:'⚠ VENCE HOY',corto:'hoy',venc:false};
+  return{cls:n===1?'amb':'',txt:'📅 vence '+(n===1?'mañana':'en '+n+' días')+' · '+cuando,corto:cuando,venc:false};}
+function pct_(a,b){return b?Math.floor(a*100/b):0;}
+function ring_(a,b){const p=pct_(a,b),C=276.5;return '<div class="rings"><div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/><circle cx="55" cy="55" r="44" class="fg" style="stroke:#00A86B;stroke-dasharray:'+C+';stroke-dashoffset:'+(C*(1-p/100)).toFixed(1)+'"/></svg><div class="ring-txt"><b>'+p+'%</b><small>'+a+' / '+b+'</small></div><div class="ring-lbl">Marketplace</div></div></div>';}
+function pintar(d){
+  const hoy=d.hoy,porCanal={};let abiertas=0,vencidas=0,tot=0,escT=0,entT=0,hayEnt=false;
+  CANALES.forEach(function(c){porCanal[c[0]]={emp:[],traf:[]};});
+  (d.remisiones||[]).forEach(function(r){const P=porCanal[r.canal];if(!P)return;
+    r.lim=limite_(r.canal,r.fecha);r.v=vence_(r.lim,hoy);
+    if(r.esc<r.total){P.emp.push(r);abiertas++;if(r.v.venc)vencidas++;tot+=r.total;escT+=r.esc;if(r.ent!=null){entT+=r.ent;hayEnt=true;}}
+    else if(r.ent!=null){hayEnt=true;if(r.ent<r.total){P.traf.push(r);tot+=r.total;escT+=r.esc;entT+=r.ent;}}
+  });
+  const hechasHoy=Object.keys(d.escaneadasHoy||{}).reduce(function(s,k){return s+(d.escaneadasHoy[k]||0);},0);
+  document.getElementById('kpis').innerHTML='<div class="kpi glob"><div class="row">📦 Marketplace <i><b style="width:'+pct_(escT,tot)+'%;background:var(--green)"></b></i><em>'+pct_(escT,tot)+'%</em></div>'+(hayEnt?'<div class="row">🚚 Tráfico <i><b style="width:'+pct_(entT,tot)+'%;background:var(--blue)"></b></i><em>'+pct_(entT,tot)+'%</em></div>':'')+'<span>'+tot+' etiquetas en remisiones abiertas</span></div>'+
+    '<div class="kpi"><b>'+abiertas+'</b><span>Por empacar</span></div><div class="kpi ok"><b>'+hechasHoy+'</b><span>Escaneadas hoy</span></div><div class="kpi'+(vencidas?' bad':'')+'"><b>'+vencidas+'</b><span>Vencidas</span></div>';
+  document.getElementById('main').innerHTML=CANALES.map(function(c){
+    const P=porCanal[c[0]];
+    P.emp.sort(function(a,b){return a.lim<b.lim?-1:a.lim>b.lim?1:(a.rem<b.rem?-1:1);});
+    P.traf.sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.rem<b.rem?-1:1);});
+    let h='<section class="tv"><div class="cab" style="background:'+c[2]+';color:'+c[3]+'"><h2>'+c[1]+'</h2><span class="cnt">'+P.emp.length+'<small>por empacar</small></span></div>';
+    if(!P.emp.length)h+='<div class="empty"><div class="big-ok">✓</div>Todo escaneado</div>';
+    else{const r=P.emp[0],emp=r.esc>0;
+      h+='<div class="actual '+(emp?'mkp':'falta')+'"><div class="lbl">Remisión actual</div><div class="num">'+esc(r.rem)+'</div><div class="estado">'+(emp?'📦 Empacando':'⏳ Por empezar')+'</div><span class="vence '+r.v.cls+'">'+r.v.txt+'</span>'+ring_(r.esc,r.total)+'</div>';
+      const resto=P.emp.slice(1);
+      if(resto.length){h+='<div class="lbl">En fila</div><div class="fila">'+resto.slice(0,4).map(function(q,i){const e2=q.esc>0;
+        return '<div class="item '+(e2?'mkp':'falta')+(q.v.venc?' venc':'')+'"><span class="pos">'+(i+1)+'</span><span class="r">'+esc(q.rem)+'</span><span class="st">'+(e2?'📦 Empacando':'⏳ Por empezar')+'</span><span class="mini"><i style="width:'+pct_(q.esc,q.total)+'%"></i></span><span class="cnt2">'+q.esc+'/'+q.total+'</span><span class="dl '+(q.v.cls==='roja'?'roja':'')+'">'+q.v.corto+'</span></div>';}).join('')+
+        (resto.length>4?'<div class="mas">+ '+(resto.length-4)+' más en fila</div>':'')+'</div>';}
+    }
+    if(hayEnt){h+='<div class="traf-sec"><div class="lbl">🚚 Por entregar · Tráfico</div>'+(P.traf.length?P.traf.slice(-4).map(function(q){
+      return '<div class="t-item"><b>'+esc(q.rem)+'</b><i><u style="width:'+pct_(q.ent,q.total)+'%"></u></i><em>faltan '+(q.total-q.ent)+' · '+q.ent+'/'+q.total+'</em></div>';}).join('')+(P.traf.length>4?'<div class="mas">+ '+(P.traf.length-4)+' más</div>':''):'<div class="t-vacio">Nada por entregar</div>')+'</div>';}
+    return h+'</section>';
+  }).join('');
+  const g=new Date(d.generado||Date.now());
+  document.getElementById('sub').textContent=fecha_(hoy).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})+' · datos de las '+g.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · se actualiza cada minuto';
+}
+let ocupado=false;
+function cargar(){
+  if(ocupado)return;ocupado=true;const av=document.getElementById('aviso');
+  fetch(URL_MOTOR+'?action=avance').then(function(r){return r.json();}).then(function(d){
+    if(d.error)throw new Error(d.error);pintar(d);av.style.display='none';
+  }).catch(function(e){av.textContent='Sin conexión con el escáner — se muestra lo último que llegó ('+e.message+')';av.style.display='block';})
+  .then(function(){ocupado=false;});
+}
+cargar();setInterval(cargar,60000);
+// La tele se queda prendida todo el día: recarga completa cada 6 horas para tomar versiones nuevas.
+setTimeout(function(){location.reload();},6*3600*1000);
+</script></body></html>

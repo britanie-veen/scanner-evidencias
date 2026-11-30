@@ -80,23 +80,25 @@ function ring_(a,b,lbl,color){const C=276.5;
   if(a==null)return '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/></svg><div class="ring-txt"><b>–</b><small>sin dato</small></div><div class="ring-lbl">'+lbl+'</div></div>';
   const p=pct_(a,b);return '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/><circle cx="55" cy="55" r="44" class="fg" style="stroke:'+color+';stroke-dasharray:'+C+';stroke-dashoffset:'+(C*(1-p/100)).toFixed(1)+'"/></svg><div class="ring-txt"><b>'+p+'%</b><small>'+a+' / '+b+'</small></div><div class="ring-lbl">'+lbl+'</div></div>';}
 function rings_(r){return '<div class="rings">'+ring_(r.esc,r.total,'Marketplace','#00A86B')+ring_(r.ent,r.total,'Tráfico','#1A6DFF')+'</div>';}
-function pintar(d){
+function pintar(d,odoo){
   const hoy=d.hoy,porCanal={};let abiertas=0,vencidas=0,tot=0,escT=0,entT=0,hayEnt=false;
-  CANALES.forEach(function(c){porCanal[c[0]]={emp:[],traf:[]};});
+  CANALES.forEach(function(c){porCanal[c[0]]={emp:[],traf:[],sinRem:0};});
   (d.remisiones||[]).forEach(function(r){const P=porCanal[r.canal];if(!P)return;
+    // Guías sin remisión escrita en Ventas: no son una remisión real (mezclan días), se avisan aparte.
+    if(/^sin remisi/i.test(r.rem)){P.sinRem+=r.total-r.esc;return;}
     r.lim=limite_(r.canal,r.fecha);r.v=vence_(r.lim,hoy);
     if(r.esc<r.total){P.emp.push(r);abiertas++;if(r.v.venc)vencidas++;tot+=r.total;escT+=r.esc;if(r.ent!=null){entT+=r.ent;hayEnt=true;}}
     else if(r.ent!=null){hayEnt=true;if(r.ent<r.total){P.traf.push(r);tot+=r.total;escT+=r.esc;entT+=r.ent;}}
   });
   const hechasHoy=Object.keys(d.escaneadasHoy||{}).reduce(function(s,k){return s+(d.escaneadasHoy[k]||0);},0);
   document.getElementById('kpis').innerHTML='<div class="kpi glob"><div class="row">📦 Marketplace <i><b style="width:'+pct_(escT,tot)+'%;background:var(--green)"></b></i><em>'+pct_(escT,tot)+'%</em></div>'+(hayEnt?'<div class="row">🚚 Tráfico <i><b style="width:'+pct_(entT,tot)+'%;background:var(--blue)"></b></i><em>'+pct_(entT,tot)+'%</em></div>':'')+'<span>'+tot+' etiquetas en remisiones abiertas</span></div>'+
-    '<div class="kpi"><b>'+abiertas+'</b><span>Por empacar</span></div><div class="kpi ok"><b>'+hechasHoy+'</b><span>Escaneadas hoy</span></div><div class="kpi'+(vencidas?' bad':'')+'"><b>'+vencidas+'</b><span>Vencidas</span></div>';
+    (odoo!=null?'<div class="kpi"><b>'+odoo+'</b><span>Abiertas en Odoo</span></div>':'')+'<div class="kpi"><b>'+abiertas+'</b><span>Por empacar</span></div><div class="kpi ok"><b>'+hechasHoy+'</b><span>Escaneadas hoy</span></div><div class="kpi'+(vencidas?' bad':'')+'"><b>'+vencidas+'</b><span>Vencidas</span></div>';
   document.getElementById('main').innerHTML=CANALES.map(function(c){
     const P=porCanal[c[0]];
     P.emp.sort(function(a,b){return a.lim<b.lim?-1:a.lim>b.lim?1:(a.rem<b.rem?-1:1);});
     P.traf.sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.rem<b.rem?-1:1);});
     let h='<section class="tv"><div class="cab" style="background:'+c[2]+';color:'+c[3]+'"><h2>'+c[1]+'</h2><span class="cnt">'+P.emp.length+'<small>por empacar</small></span></div>';
-    if(!P.emp.length)h+='<div class="empty"><div class="big-ok">✓</div>Todo escaneado</div>';
+    if(!P.emp.length)h+=P.sinRem?'<div class="empty" style="color:var(--amber)"><div class="big-ok">'+P.sinRem+'</div>'+(P.sinRem===1?'guía':'guías')+' sin remisión<br>por escanear</div>':'<div class="empty"><div class="big-ok">✓</div>Todo escaneado</div>';
     else{const r=P.emp[0],emp=r.esc>0;
       h+='<div class="actual '+(emp?'mkp':'falta')+'"><div class="lbl">Remisión actual</div><div class="num">'+esc(r.rem)+'</div><div class="estado">'+(emp?'📦 Empacando':'⏳ Por empezar')+'</div><span class="vence '+r.v.cls+'">'+r.v.txt+'</span>'+rings_(r)+'</div>';
       const resto=P.emp.slice(1);
@@ -104,6 +106,7 @@ function pintar(d){
         return '<div class="item '+(e2?'mkp':'falta')+(q.v.venc?' venc':'')+'"><span class="pos">'+(i+1)+'</span><span class="r">'+esc(q.rem)+'</span><span class="st">'+(e2?'📦 Empacando':'⏳ Por empezar')+'</span><span class="mini"><i style="width:'+pct_(q.esc,q.total)+'%"></i></span><span class="cnt2">'+q.esc+'/'+q.total+'</span><span class="dl '+(q.v.cls==='roja'?'roja':'')+'">'+q.v.corto+'</span></div>';}).join('')+
         (resto.length>4?'<div class="mas">+ '+(resto.length-4)+' más en fila</div>':'')+'</div>';}
     }
+    if(P.sinRem&&P.emp.length)h+='<div class="mas" style="color:var(--amber);padding:8px 12px 0">⚠ '+P.sinRem+(P.sinRem===1?' guía sin remisión por escanear':' guías sin remisión por escanear')+'</div>';
     if(hayEnt){h+='<div class="traf-sec"><div class="lbl">🚚 Por entregar · Tráfico</div>'+(P.traf.length?P.traf.slice(-4).map(function(q){
       return '<div class="t-item"><b>'+esc(q.rem)+'</b><i><u style="width:'+pct_(q.ent,q.total)+'%"></u></i><em>faltan '+(q.total-q.ent)+' · '+q.ent+'/'+q.total+'</em></div>';}).join('')+(P.traf.length>4?'<div class="mas">+ '+(P.traf.length-4)+' más</div>':''):'<div class="t-vacio">Nada por entregar</div>')+'</div>';}
     return h+'</section>';
@@ -114,8 +117,9 @@ function pintar(d){
 let ocupado=false;
 function cargar(){
   if(ocupado)return;ocupado=true;const av=document.getElementById('aviso');
-  fetch(URL_MOTOR+'?action=avance').then(function(r){return r.json();}).then(function(d){
-    if(d.error)throw new Error(d.error);pintar(d);av.style.display='none';
+  const pOdoo=fetch(URL_MOTOR+'?action=cierreodoo').then(function(r){return r.json();}).then(function(o){return o&&o.ultimaCorrida&&typeof o.ultimaCorrida.abiertas==='number'?o.ultimaCorrida.abiertas:null;}).catch(function(){return null;});
+  Promise.all([fetch(URL_MOTOR+'?action=avance').then(function(r){return r.json();}),pOdoo]).then(function(x){const d=x[0];
+    if(d.error)throw new Error(d.error);pintar(d,x[1]);av.style.display='none';
   }).catch(function(e){av.textContent='Sin conexión con el escáner — se muestra lo último que llegó ('+e.message+')';av.style.display='block';})
   .then(function(){ocupado=false;});
 }

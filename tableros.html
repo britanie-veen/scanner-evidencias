@@ -240,6 +240,34 @@
   table.pq td.sal-fecha { text-align: left; font-weight: 900; white-space: nowrap; }
   table.pq td.sal-tot { font-weight: 900; background: var(--surface); }
   table.pq tr.sal-dom td { color: var(--muted); }
+
+  /* ── 🆕 Etiquetas (30-nov-2026): subir cortes, imprimir una sola vez, historial ── */
+  .et-fila { display: flex; gap: 14px; flex-wrap: wrap; align-items: stretch; margin-bottom: 8px; }
+  .et-card { flex: 1 1 420px; border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+  .et-card h2 { font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+  .et-ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .et-ctrl select, .et-ctrl input[type=text] { font-family: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--white); color: var(--black); }
+  .et-drop { display: block; border: 2px dashed var(--border); border-radius: 10px; padding: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; cursor: pointer; }
+  .et-drop b { color: var(--black); } .et-drop input { display: block; margin-top: 6px; font-family: inherit; font-size: 12px; }
+  .et-btn { font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; border-radius: 4px; border: 1px solid var(--black); cursor: pointer; background: var(--black); color: var(--white); }
+  .et-btn.sec { background: var(--white); color: var(--black); } .et-btn.mini { padding: 7px 11px; font-size: 10px; } .et-btn:disabled { opacity: .45; cursor: default; }
+  .et-msg { font-size: 12px; font-weight: 700; margin-top: 10px; line-height: 1.6; } .et-msg.ok { color: var(--green); } .et-msg.err { color: var(--red); } .et-msg.carga { color: var(--muted); font-weight: 300; }
+  .et-kpis { flex: 0 1 380px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .et-kpi { border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+  .et-kpi b { display: block; font-size: 28px; font-weight: 900; line-height: 1.1; } .et-kpi span { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .et-kpi.bad b { color: var(--red); } .et-kpi.ok b { color: var(--green); }
+  h3.et { font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; margin: 26px 0 8px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  h3.et small { font-size: 11px; font-weight: 300; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .et-canal { display: inline-block; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 10px; }
+  .et-bar { height: 8px; background: var(--border); border-radius: 5px; overflow: hidden; min-width: 110px; margin-top: 4px; } .et-bar i { display: block; height: 100%; background: var(--green); }
+  .et-lim.roja { color: var(--red); font-weight: 900; }
+  .et-sello { display: inline-block; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 12px; background: #E3F7EE; color: var(--green); margin-right: 6px; }
+  .et-pri { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--black); color: var(--white); font-size: 11px; font-weight: 900; align-items: center; justify-content: center; }
+  .et-detalle { border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
+  .et-detalle .cab { padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; border-radius: 12px 12px 0 0; }
+  .et-detalle .cab b { font-weight: 900; } .et-detalle .cab .rojo { color: var(--red); }
+  .et-guias { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; padding: 12px 14px; }
+  .et-guias div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700; } .et-guias div span { color: var(--muted); margin-right: 8px; }
 </style>
 </head>
 <body>
@@ -269,6 +297,8 @@
       <!-- (10-nov): botón de Marketplace quitado a pedido de Britanie (ya está Avance). El panel y su código se quedan por si se regresa. -->
       <!-- (30-nov): botón de Tráfico quitado (junta con Karla): su cuadro semanal ahora es lo primero de Salidas. -->
       <button class="tab" data-tab="devoluciones" onclick="setTab('devoluciones')">↩️ Devoluciones</button>
+      <!-- 🆕 (30-nov-2026, junta con Karla): Etiquetas. Mientras se prueba solo aparece entrando con ?etq=1 -->
+      <button class="tab" data-tab="etiquetas" id="tab-etiquetas" style="display:none" onclick="setTab('etiquetas')">🏷️ Etiquetas<span class="nuevo">NUEVO</span></button>
     </div></div>
     <div><div class="g">Reportes</div><div class="tabs">
       <!-- (10-nov): botón de Comparativo quitado a pedido de Britanie (ya está Paquetes). El panel y su código se quedan por si se regresa. -->
@@ -300,6 +330,32 @@
       <div class="tablero-body" id="env-body"></div>
     </div>
     <p class="nota">Guías escaneadas (evidencias subidas) por día y canal. El lunes arranca en cero solito.</p>
+  </div>
+
+  <!-- 🆕 ETIQUETAS (30-nov-2026, junta con Karla): se mudó aquí el generador del Tablero eCommerce + cortes + imprimir una vez -->
+  <div class="panel" id="panel-etiquetas">
+    <div class="et-fila">
+      <div class="et-card">
+        <h2>Subir etiquetas de un corte</h2>
+        <div class="et-ctrl">Canal
+          <select id="et-canal"><option value="auto">SHEIN · TikTok · Walmart (se detecta solo)</option><option value="ML">Mercado Libre (PDF tal cual)</option></select>
+          Remisión <input type="text" id="et-rem" placeholder="S13134" size="9" autocomplete="off">
+          Quién sube <input type="text" id="et-quien" placeholder="Tu nombre" size="11" autocomplete="off">
+        </div>
+        <label class="et-drop"><b>PDF de guías</b> (o ZIP)<input type="file" id="et-pdf" accept=".pdf,.zip"></label>
+        <label class="et-drop" id="et-xl-box"><b>Excel / machote</b><input type="file" id="et-xl" accept=".xlsx,.xls"></label>
+        <button class="et-btn" id="et-subir" type="button">⬆ Procesar y subir corte</button>
+        <div class="et-msg carga" id="et-msg">Se arma el PDF listo para imprimir, se guarda en el Drive del Scanner y se avisa en Slack.</div>
+        <div class="et-msg carga" id="et-cat"></div>
+      </div>
+      <div class="et-kpis" id="et-kpis"></div>
+    </div>
+    <h3 class="et">Cortes por prioridad <small>Mercado Libre y Amazon primero · el corte atrasado va antes que el de hoy · cada corte se imprime completo y una sola vez</small></h3>
+    <div class="pq-scroll"><table class="pq"><thead><tr><th>#</th><th class="nom">Subido</th><th>Canal</th><th class="nom">Remisión</th><th>Fecha límite</th><th>Corte</th><th>Etiquetas</th><th>📷 Evidencia</th><th class="nom">Quién</th><th></th></tr></thead><tbody id="et-body"><tr><td colspan="10" class="pq-vacio">Cargando…</td></tr></tbody></table></div>
+    <div id="et-detalle"></div>
+    <h3 class="et">🕘 Historial de etiquetas <small>últimos 45 días · aquí es el único lugar donde se puede volver a abrir un PDF</small></h3>
+    <div class="pq-scroll"><table class="pq"><thead><tr><th class="nom">Subido</th><th>Canal</th><th class="nom">Remisión</th><th>Corte</th><th>Etiquetas</th><th class="nom">Impreso</th><th class="nom">Quién subió</th><th></th></tr></thead><tbody id="et-hist"><tr><td colspan="8" class="pq-vacio">Cargando…</td></tr></tbody></table></div>
+    <p class="nota"><b>Evidencia</b> = etiquetas de esa remisión que ya se escanearon en Marketplace (estado Listo), igual que en Avance. Un corte sale de "Cortes por prioridad" cuando ya se imprimió y su remisión quedó escaneada al 100%. <b>Ver</b> enlista los números que faltan por escanear.</p>
   </div>
 
   <!-- DEVOLUCIONES (19-oct) -->
@@ -445,6 +501,7 @@ function setTab(t) {
   if (t === 'comparativo' && !cmpCargado) { cmpCargado = true; cargarSemanaCmp_(); }
   if (t === 'devoluciones' && !devCargado) { devCargado = true; cargarSemanaDev_(); }
   if (t === 'paquetes') Paquetes.abrir();
+  if (t === 'etiquetas') Etiquetas.abrir();   // 🆕 (30-nov)
   if (t === 'salidas') { Salidas.abrir(); if (!traCargado) { traCargado = true; cargarSemanaTra_(); } }   // 🆕 (17-nov) · 30-nov: + cuadro semanal de Tráfico arriba
   if (t === 'envios' && !envCargado) { envCargado = true; cargarSemanaEnv_(); }   // 🆕 (10-nov)
 }
@@ -1541,6 +1598,224 @@ const Salidas = (function () {
   }
   return { abrir: abrir };
 })();
+
+/* ---------- 🆕 ETIQUETAS (30-nov-2026, junta con Karla) ----------
+   El generador (js/etiquetas.js) es el MISMO que vivía en el Tablero eCommerce. Aquí además el PDF
+   listo se sube al motor como un "corte": se guarda en Drive, se avisa en Slack y Almacén lo imprime
+   UNA sola vez. Reimprimir solo desde el historial. El avance de escaneo sale de ?action=avance. */
+const Etiquetas = (function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+    'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', './js/etiquetas.js?v=20261130'];
+  const CATALOGO_URL = 'https://britanie-veen.github.io/devoluciones-full-ml/catalogo.json';   // lo regenera GitHub Actions cada hora desde Odoo
+  const COLOR = { TIKTOK: ['#6A1B9A', '#fff'], ML: ['#FFE600', '#0D0D0D'], AMAZON: ['#FF9900', '#0D0D0D'], SHEIN: ['#111111', '#fff'], WALMART: ['#6EC6FF', '#0D0D0D'] };
+  const NOMBRE = { TIKTOK: 'TikTok', ML: 'Mercado Libre', AMAZON: 'Amazon', SHEIN: 'SHEIN', WALMART: 'Walmart' };
+  const CLAVE_AV = { TIKTOK: 'tiktok', ML: 'ml', AMAZON: 'amazon', SHEIN: 'shein', WALMART: 'walmart' };
+  const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  let iniciado = false, libsListas = null, cortes = [], avance = {}, abierto = '', ocupado = false, pedidoEn = 0;
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function msg(txt, cls) { const m = $('et-msg'); m.className = 'et-msg ' + (cls || 'carga'); m.textContent = txt; }
+  function cargarScript(src) { return new Promise(function (ok, mal) { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { mal(new Error('No cargó ' + src)); }; document.head.appendChild(s); }); }
+  function cargarLibs() {
+    if (!libsListas) libsListas = (async function () {
+      for (let i = 0; i < LIBS.length; i++) await cargarScript(LIBS[i]);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      try {
+        const d = await (await fetch(CATALOGO_URL + '?_=' + Date.now(), { cache: 'no-store' })).json();
+        const n = EtiquetasMotor.cargarCatalogo(d.skus || {});
+        if (!n) throw new Error('vacío');
+        $('et-cat').textContent = 'Catálogo: ' + n + ' SKUs' + (d.generado ? ' · último cambio ' + new Date(d.generado).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+      } catch (e) { $('et-cat').className = 'et-msg err'; $('et-cat').textContent = 'No se pudo leer el catálogo: las etiquetas saldrían con el SKU en lugar de la descripción.'; }
+    })().catch(function (e) { libsListas = null; throw e; });
+    return libsListas;
+  }
+  function aBase64(u8) { let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(bin); }
+  function deBase64(b64) { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
+  async function post(cuerpo) { return (await fetch(APPS_SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(cuerpo) })).json(); }
+  function quien() { return $('et-quien').value.trim(); }
+
+  // ---- Subir un corte ----
+  async function subir() {
+    if (ocupado) return;
+    const pdf = $('et-pdf').files[0], xl = $('et-xl').files[0], esML = $('et-canal').value === 'ML';
+    const rem = $('et-rem').value.trim().toUpperCase();
+    if (!quien()) { msg('Escribe quién sube el corte.', 'err'); return; }
+    if (!pdf) { msg('Falta el PDF de etiquetas.', 'err'); return; }
+    if (!esML && !xl) { msg('Falta el Excel / machote.', 'err'); return; }
+    if (esML && !rem) { msg('Para Mercado Libre escribe la remisión.', 'err'); return; }
+    ocupado = true; $('et-subir').disabled = true;
+    try {
+      msg('Cargando el generador…');
+      await cargarLibs();
+      let bytes, corte;
+      if (esML) {
+        if (!/\.pdf$/i.test(pdf.name)) throw new Error('Para Mercado Libre sube el PDF (no ZIP).');
+        bytes = new Uint8Array(await pdf.arrayBuffer());
+        const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+        corte = { canal: 'ML', etiquetas: doc.getPageCount(), remisiones: [rem], sin_sku: 0, limite: '', sinSkuLista: [] };
+      } else {
+        const r = await EtiquetasMotor.procesar({ pdfBytes: await pdf.arrayBuffer(), filename: pdf.name, excelBytes: await xl.arrayBuffer(), remision: rem, onProgreso: function (t) { msg(t); } });
+        bytes = r.pdfBytes;
+        corte = { canal: r.stats.canal, etiquetas: r.stats.total, remisiones: (r.stats.remisiones && r.stats.remisiones.length) ? r.stats.remisiones : (rem ? [rem] : []), sin_sku: r.stats.sin_sku.length, limite: r.stats.limite || '', sinSkuLista: r.stats.sin_sku };
+      }
+      if (!corte.remisiones.length) throw new Error('el machote no trae remisión: escríbela arriba y vuelve a subir.');
+      msg('Subiendo ' + corte.etiquetas + ' etiquetas de ' + NOMBRE[corte.canal] + '… (' + (bytes.length / 1048576).toFixed(1) + ' MB)');
+      const res = await post({ action: 'subirCorte', id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), canal: corte.canal, etiquetas: corte.etiquetas,
+        remisiones: corte.remisiones, quien: quien(), sin_sku: corte.sin_sku, limite: corte.limite, archivo: pdf.name, pdfB64: aBase64(bytes) });
+      if (!res || !res.ok) throw new Error((res && res.error) || 'el motor no contestó');
+      let t = '✓ Corte subido: ' + corte.etiquetas + ' etiquetas de ' + NOMBRE[corte.canal] + ' · ' + corte.remisiones.join(', ');
+      t += res.aviso === 'enviado' ? ' · aviso enviado a Slack' : ' · sin aviso a Slack (' + res.aviso + ')';
+      if (corte.sin_sku) t += ' · ⚠ ' + corte.sin_sku + ' SIN-SKU: ' + corte.sinSkuLista.join(', ');
+      msg(t, corte.sin_sku ? 'err' : 'ok');
+      $('et-pdf').value = ''; $('et-xl').value = ''; $('et-rem').value = '';
+      await cargar();
+    } catch (e) { msg('No se subió: ' + (e.message || e), 'err'); }
+    ocupado = false; $('et-subir').disabled = false;
+  }
+
+  // ---- Imprimir (una vez) / reimprimir (historial) ----
+  async function imprimir(id, re) {
+    if (ocupado) return;
+    if (!quien()) { msg('Escribe tu nombre en "Quién sube" para registrar quién imprime.', 'err'); $('et-quien').focus(); return; }
+    const c = cortes.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    if (!re && !confirm('Vas a imprimir el corte completo: ' + c.etiquetas + ' etiquetas de ' + NOMBRE[c.canal] + ' (' + c.remisiones.join(', ') + ').\n\nSolo se puede imprimir UNA vez desde aquí. ¿Continuar?')) return;
+    const win = window.open('', '_blank');                 // se abre ya, para que el navegador no lo bloquee
+    if (win) win.document.write('<p style="font-family:sans-serif;padding:24px">Preparando el PDF…</p>');
+    ocupado = true; msg((re ? 'Abriendo' : 'Preparando') + ' el PDF…');
+    try {
+      const res = await post({ action: 'imprimirCorte', id: id, quien: quien(), reimprimir: !!re });
+      if (res && res.yaImpreso) throw new Error('ese corte ya se imprimió' + (res.impresoPor ? ' (' + res.impresoPor + ')' : '') + '. Para abrirlo otra vez usa el historial.');
+      if (!res || !res.ok) throw new Error((res && res.error) || 'el motor no contestó');
+      const url = URL.createObjectURL(new Blob([deBase64(res.pdfB64)], { type: 'application/pdf' }));
+      if (win) win.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = res.archivo; document.body.appendChild(a); a.click(); a.remove(); }
+      msg('✓ PDF abierto: ' + res.archivo + (re ? ' (reimpresión)' : ' · quedó marcado como impreso'), 'ok');
+    } catch (e) { if (win) win.close(); msg('No se pudo abrir: ' + (e.message || e), 'err'); }
+    ocupado = false;
+    await cargar();
+  }
+
+  // ---- Pintar ----
+  function diaMX(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }); }
+  function cuando(iso) {
+    const d = new Date(iso), hoy = diaMX(new Date().toISOString()), dia = diaMX(iso);
+    const hora = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' });
+    if (dia === hoy) return 'Hoy ' + hora;
+    const f = new Date(dia + 'T12:00:00');
+    return DIAS[f.getDay()] + ' ' + f.getDate() + ' ' + MESES[f.getMonth()] + ' ' + hora;
+  }
+  function chip(canal) { const c = COLOR[canal] || ['#eee', '#000']; return '<span class="et-canal" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(NOMBRE[canal] || canal) + '</span>'; }
+  function limiteTxt(lim) {
+    if (!lim) return '<span class="cero">—</span>';
+    const hoy = diaMX(new Date().toISOString()), f = new Date(lim + 'T12:00:00'), t = DIAS[f.getDay()] + ' ' + f.getDate() + ' ' + MESES[f.getMonth()];
+    if (lim < hoy) return '<span class="et-lim roja">⚠ vencida · ' + t + '</span>';
+    if (lim === hoy) return '<span class="et-lim roja">⚠ HOY</span>';
+    return '<span class="et-lim">' + t + '</span>';
+  }
+  function progreso(c) {            // etiquetas escaneadas / totales de las remisiones del corte (según Avance)
+    let hechas = 0, tot = 0, conDato = false; const faltan = [];
+    c.remisiones.forEach(function (rm) {
+      const a = avance[CLAVE_AV[c.canal] + '|' + rm]; if (!a) return;
+      conDato = true; hechas += a.esc; tot += a.total;
+      (a.faltan || []).forEach(function (l) { faltan.push({ n: l.n || '', guia: l.guia || l.pedido || '' }); });
+    });
+    return { conDato: conDato, esc: hechas, total: tot, faltan: faltan, completo: conDato && tot > 0 && hechas >= tot };
+  }
+  function numeroCorte(c) {         // "Corte 2" = segundo corte de ese canal ese día
+    const dia = diaMX(c.subido);
+    return cortes.filter(function (x) { return x.canal === c.canal && diaMX(x.subido) === dia && x.subido <= c.subido; }).length;
+  }
+  function pintar() {
+    const hoy = diaMX(new Date().toISOString());
+    const activos = cortes.filter(function (c) { return !c.impreso || !progreso(c).completo; });
+    const peso = function (c) { return (c.canal === 'ML' || c.canal === 'AMAZON') ? 0 : 1; };
+    const orden = function (c) { return c.limite || diaMX(c.subido); };
+    activos.sort(function (a, b) { return peso(a) - peso(b) || orden(a).localeCompare(orden(b)) || a.subido.localeCompare(b.subido); });
+    let sinEv = 0, h = '';
+    const remVistas = {};
+    activos.forEach(function (c, i) {
+      const p = progreso(c);
+      const k = c.canal + '|' + c.remisiones.join(',');
+      if (p.conDato && !remVistas[k]) { remVistas[k] = 1; sinEv += Math.max(0, p.total - p.esc); }
+      const pct = p.total ? Math.round(p.esc * 100 / p.total) : 0;
+      h += '<tr><td><span class="et-pri">' + (i + 1) + '</span></td><td class="nom">' + cuando(c.subido) + '</td><td>' + chip(c.canal) + '</td><td class="nom">' + esc(c.remisiones.join(', ')) + '</td><td>' + limiteTxt(c.limite) + '</td>' +
+        '<td>Corte ' + numeroCorte(c) + '</td><td>' + c.etiquetas + '</td>' +
+        '<td>' + (p.conDato ? p.esc + ' / ' + p.total + '<div class="et-bar"><i style="width:' + pct + '%"></i></div>' : '<span class="cero">sin dato</span>') + '</td>' +
+        '<td class="nom">' + esc(c.quien) + '</td><td style="white-space:nowrap">' +
+        (c.impreso ? '<span class="et-sello">🖨 Ya impreso</span>' : '<button class="et-btn mini" data-imp="' + esc(c.id) + '">🖨 Imprimir todas</button> ') +
+        '<button class="et-btn mini sec" data-ver="' + esc(c.id) + '">Ver</button></td></tr>';
+    });
+    $('et-body').innerHTML = h || '<tr><td colspan="10" class="pq-vacio">No hay cortes pendientes</td></tr>';
+
+    const deHoy = cortes.filter(function (c) { return diaMX(c.subido) === hoy; });
+    $('et-kpis').innerHTML =
+      '<div class="et-kpi"><b>' + deHoy.length + '</b><span>Cortes de hoy</span></div>' +
+      '<div class="et-kpi bad"><b>' + cortes.filter(function (c) { return !c.impreso; }).length + '</b><span>Cortes por imprimir</span></div>' +
+      '<div class="et-kpi ok"><b>' + deHoy.filter(function (c) { return c.impreso; }).length + '</b><span>Impresos hoy</span></div>' +
+      '<div class="et-kpi bad"><b>' + sinEv + '</b><span>Sin evidencia</span></div>';
+
+    let hh = '';
+    cortes.slice().sort(function (a, b) { return b.subido.localeCompare(a.subido); }).forEach(function (c) {
+      hh += '<tr><td class="nom">' + cuando(c.subido) + '</td><td>' + chip(c.canal) + '</td><td class="nom">' + esc(c.remisiones.join(', ')) + '</td><td>Corte ' + numeroCorte(c) + '</td><td>' + c.etiquetas + '</td>' +
+        '<td class="nom">' + (c.impreso ? cuando(c.impreso) + (c.impresoPor ? ' · ' + esc(c.impresoPor) : '') + (c.reimpresiones ? ' · ' + c.reimpresiones + ' reimpr.' : '') : '<span class="cero">sin imprimir</span>') + '</td>' +
+        '<td class="nom">' + esc(c.quien) + '</td><td>' + (c.impreso ? '<button class="et-btn mini sec" data-re="' + esc(c.id) + '">📄 Reimprimir / abrir PDF</button>' : '') + '</td></tr>';
+    });
+    $('et-hist').innerHTML = hh || '<tr><td colspan="8" class="pq-vacio">Todavía no se ha subido ningún corte</td></tr>';
+    pintarDetalle();
+  }
+  function pintarDetalle() {
+    const c = cortes.filter(function (x) { return x.id === abierto; })[0];
+    if (!c) { $('et-detalle').innerHTML = ''; return; }
+    const p = progreso(c);
+    let h = '<div class="et-detalle"><div class="cab"><b>' + esc(c.remisiones.join(', ')) + ' · ' + esc(NOMBRE[c.canal]) + ' · Corte ' + numeroCorte(c) + '</b> · ' + c.etiquetas + ' etiquetas · ';
+    if (!p.conDato) h += 'todavía no hay avance de esa remisión en Ventas</div>';
+    else {
+      h += p.esc + ' escaneadas · <span class="rojo">' + p.faltan.length + ' pendientes por escanear</span></div><div class="et-guias">';
+      p.faltan.forEach(function (l) { h += '<div><span>' + esc(l.n) + '</span>' + esc(l.guia) + '</div>'; });
+      if (!p.faltan.length) h += '<div>Todo escaneado ✓</div>';
+      h += '</div>';
+    }
+    $('et-detalle').innerHTML = h + '</div>';
+  }
+
+  async function cargar() {
+    pedidoEn = Date.now();
+    let lista = null, av = null;
+    try {
+      const r = await Promise.all([
+        fetch(APPS_SCRIPT_URL + '?action=listarCortes&_=' + Date.now(), { redirect: 'follow' }).then(function (x) { return x.json(); }),
+        fetch(APPS_SCRIPT_URL + '?action=avance', { redirect: 'follow' }).then(function (x) { return x.json(); }).catch(function () { return null; })]);
+      lista = r[0]; av = r[1];
+    } catch (e) {}
+    if (!lista || !lista.ok) { $('et-body').innerHTML = '<tr><td colspan="10" class="pq-vacio">No se pudo leer el motor' + (lista && lista.error ? ': ' + esc(lista.error) : '') + '</td></tr>'; return; }
+    cortes = lista.cortes || [];
+    avance = {};
+    ((av && av.remisiones) || []).forEach(function (x) { avance[x.canal + '|' + String(x.rem).toUpperCase()] = x; });
+    pintar();
+  }
+  function abrir() {
+    if (!iniciado) {
+      iniciado = true;
+      try { $('et-quien').value = localStorage.getItem('tableros-quien') || ''; } catch (e) {}
+      $('et-quien').addEventListener('change', function () { try { localStorage.setItem('tableros-quien', quien()); } catch (e) {} });
+      $('et-canal').addEventListener('change', function () { $('et-xl-box').style.display = ($('et-canal').value === 'ML') ? 'none' : ''; });
+      $('et-subir').addEventListener('click', subir);
+      $('panel-etiquetas').addEventListener('click', function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.imp) imprimir(b.dataset.imp, false);
+        else if (b.dataset.re) imprimir(b.dataset.re, true);
+        else if (b.dataset.ver) { abierto = (abierto === b.dataset.ver) ? '' : b.dataset.ver; pintarDetalle(); }
+      });
+      setInterval(function () { if ($('panel-etiquetas').classList.contains('active') && !ocupado && Date.now() - pedidoEn > 3 * 60 * 1000) cargar(); }, 60 * 1000);
+      cargarLibs().catch(function () {});
+    }
+    cargar();
+  }
+  return { abrir: abrir };
+})();
+// Mientras se prueba, la pestaña solo aparece entrando con ?etq=1
+if (/[?&]etq=1/.test(location.search)) document.getElementById('tab-etiquetas').style.display = '';
 
 /* arranque: Avance visible (Marketplace se carga al abrir su pestaña) */
 Avance.iniciar();

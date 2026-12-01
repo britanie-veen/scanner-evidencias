@@ -336,18 +336,12 @@
   <!-- 🆕 ETIQUETAS (30-nov-2026, junta con Karla): se mudó aquí el generador del Tablero eCommerce + cortes + imprimir una vez -->
   <div class="panel" id="panel-etiquetas">
     <div class="et-fila">
+      <!-- (1-dic): la tarjeta "Subir etiquetas de un corte" se quitó a pedido de Britanie: los cortes llegan SOLOS desde el
+           Tablero eCommerce al procesarlos. Aquí solo queda el nombre de quien imprime. -->
       <div class="et-card">
-        <h2>Subir etiquetas de un corte</h2>
-        <div class="et-ctrl">Canal
-          <select id="et-canal"><option value="auto">SHEIN · TikTok · Walmart (se detecta solo)</option><option value="ML">Mercado Libre (PDF tal cual)</option></select>
-          Remisión <input type="text" id="et-rem" placeholder="S13134" size="9" autocomplete="off">
-          Quién sube <input type="text" id="et-quien" placeholder="Tu nombre" size="11" autocomplete="off">
-        </div>
-        <label class="et-drop"><b>PDF de guías</b> (o ZIP)<input type="file" id="et-pdf" accept=".pdf,.zip"></label>
-        <label class="et-drop" id="et-xl-box"><b>Excel / machote</b><input type="file" id="et-xl" accept=".xlsx,.xls"></label>
-        <button class="et-btn" id="et-subir" type="button">⬆ Procesar y subir corte</button>
-        <div class="et-msg carga" id="et-msg">Se arma el PDF listo para imprimir, se guarda en el Drive del Scanner y se avisa en Slack.</div>
-        <div class="et-msg carga" id="et-cat"></div>
+        <h2>Etiquetas por imprimir</h2>
+        <div class="et-ctrl">Quién imprime <input type="text" id="et-quien" placeholder="Tu nombre" size="14" autocomplete="off"></div>
+        <div class="et-msg carga" id="et-msg">Los cortes llegan solos cuando eCommerce procesa las etiquetas en su tablero; aquí se imprimen una sola vez.</div>
       </div>
       <div class="et-kpis" id="et-kpis"></div>
     </div>
@@ -1801,8 +1795,7 @@ const Etiquetas = (function () {
       iniciado = true;
       try { $('et-quien').value = localStorage.getItem('tableros-quien') || ''; } catch (e) {}
       $('et-quien').addEventListener('change', function () { try { localStorage.setItem('tableros-quien', quien()); } catch (e) {} });
-      $('et-canal').addEventListener('change', function () { $('et-xl-box').style.display = ($('et-canal').value === 'ML') ? 'none' : ''; });
-      $('et-subir').addEventListener('click', subir);
+      // (1-dic) ya no se sube desde aquí (la tarjeta se quitó); subir() se queda por si se regresa
       $('panel-etiquetas').addEventListener('click', function (ev) {
         const b = ev.target.closest('button'); if (!b) return;
         if (b.dataset.imp) imprimir(b.dataset.imp, false);
@@ -1810,7 +1803,6 @@ const Etiquetas = (function () {
         else if (b.dataset.ver) { abierto = (abierto === b.dataset.ver) ? '' : b.dataset.ver; pintarDetalle(); }
       });
       setInterval(function () { if ($('panel-etiquetas').classList.contains('active') && !ocupado && Date.now() - pedidoEn > 3 * 60 * 1000) cargar(); }, 60 * 1000);
-      cargarLibs().catch(function () {});
     }
     cargar();
   }

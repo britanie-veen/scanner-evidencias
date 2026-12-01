@@ -1744,7 +1744,8 @@ const Etiquetas = (function () {
         '<td>Corte ' + numeroCorte(c) + '</td><td>' + c.etiquetas + '</td>' +
         '<td>' + (p.conDato ? p.esc + ' / ' + p.total + '<div class="et-bar"><i style="width:' + pct + '%"></i></div>' : '<span class="cero">sin dato</span>') + '</td>' +
         '<td class="nom">' + esc(c.quien) + '</td><td style="white-space:nowrap">' +
-        (c.impreso ? '<span class="et-sello">🖨 Ya impreso</span>' : '<button class="et-btn mini" data-imp="' + esc(c.id) + '">🖨 Imprimir todas</button> ') +
+        (c.impreso ? '<span class="et-sello">🖨 Ya impreso</span> <button class="et-btn mini sec" data-re="' + esc(c.id) + '" title="Vuelve a abrir el PDF; queda contado como reimpresión">📄 Reimprimir</button> '
+                   : '<button class="et-btn mini" data-imp="' + esc(c.id) + '">🖨 Imprimir todas</button> ') +   // (1-dic) Reimprimir también aquí, no solo en el historial
         '<button class="et-btn mini sec" data-ver="' + esc(c.id) + '">Ver</button></td></tr>';
     });
     $('et-body').innerHTML = h || '<tr><td colspan="10" class="pq-vacio">No hay cortes pendientes</td></tr>';

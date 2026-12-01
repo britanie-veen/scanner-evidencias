@@ -297,8 +297,8 @@
       <!-- (10-nov): botón de Marketplace quitado a pedido de Britanie (ya está Avance). El panel y su código se quedan por si se regresa. -->
       <!-- (30-nov): botón de Tráfico quitado (junta con Karla): su cuadro semanal ahora es lo primero de Salidas. -->
       <button class="tab" data-tab="devoluciones" onclick="setTab('devoluciones')">↩️ Devoluciones</button>
-      <!-- 🆕 (30-nov-2026, junta con Karla): Etiquetas. Mientras se prueba solo aparece entrando con ?etq=1 -->
-      <button class="tab" data-tab="etiquetas" id="tab-etiquetas" style="display:none" onclick="setTab('etiquetas')">🏷️ Etiquetas<span class="nuevo">NUEVO</span></button>
+      <!-- 🆕 (30-nov-2026, junta con Karla): Etiquetas. (1-dic) ya visible siempre: los cortes llegan solos desde el Tablero eCommerce -->
+      <button class="tab" data-tab="etiquetas" id="tab-etiquetas" onclick="setTab('etiquetas')">🏷️ Etiquetas<span class="nuevo">NUEVO</span></button>
       <button class="tab" onclick="window.open('./tv.html','_blank')">📺 Pantalla TV<span class="nuevo">NUEVO</span></button>
     </div></div>
     <div><div class="g">Reportes</div><div class="tabs">
@@ -1815,8 +1815,6 @@ const Etiquetas = (function () {
   }
   return { abrir: abrir };
 })();
-// Mientras se prueba, la pestaña solo aparece entrando con ?etq=1
-if (/[?&]etq=1/.test(location.search)) document.getElementById('tab-etiquetas').style.display = '';
 
 /* arranque: Avance visible (Marketplace se carga al abrir su pestaña) */
 Avance.iniciar();

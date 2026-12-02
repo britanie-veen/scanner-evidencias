@@ -91,8 +91,10 @@ function pintar(d,odoo,od){
     else if(r.ent!=null){hayEnt=true;if(r.ent<r.total){P.traf.push(r);tot+=r.total;escT+=r.esc;entT+=r.ent;}}
   });
   // Remisiones abiertas en Odoo que todavía no tienen etiquetas en Ventas: también se muestran.
+  // (2-dic, Britanie) Amazon NO: en Ventas no lleva remisión (se trabaja por corte), así que su S#### de Odoo nunca
+  // cruza y salía como 'Sin etiquetas cargadas' y 'vencida' aunque el corte ya estuviera escaneado; sus cortes ya se ven arriba.
   if(od&&od.length){const ya={};(d.remisiones||[]).forEach(function(r){ya[r.rem]=1;});
-    od.forEach(function(o){const P=porCanal[o.canal];if(!P||ya[o.rem])return;
+    od.forEach(function(o){if(o.canal==='amazon')return;const P=porCanal[o.canal];if(!P||ya[o.rem])return;
       const r={rem:o.rem,canal:o.canal,fecha:o.fecha||hoy,total:0,esc:0,ent:null,sinEtq:true};
       r.lim=limite_(r.canal,r.fecha);r.v=vence_(r.lim,hoy);P.emp.push(r);abiertas++;if(r.v.venc)vencidas++;});
     odoo=od.length;}

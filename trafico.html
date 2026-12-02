@@ -609,7 +609,11 @@ function agregarHistorial(codigo, tipo, estadoTexto, noContar) {
   // UNA sola vez. Ya no suman: los re-escaneos de la misma guía en esta
   // sesión, los "No encontrado" ni los errores. El historial de abajo sí
   // sigue mostrando todo, para que no se pierda el rastro.
-  const cuenta = !noContar && (tipo === 'ok' || tipo === 'repetido' || tipo === 'cancelado') && vecesAntes === 0;
+  // 🔧 (2-dic, Britanie): tampoco suman las que YA estaban entregadas de antes
+  // (tipo 'repetido', las ámbar "Ya estaba entregado"): seguían subiendo el
+  // contador y el conteo en vivo no coincidía con el real. Mismo criterio que
+  // el total del día (el motor tampoco las cuenta). El color ámbar se queda.
+  const cuenta = !noContar && (tipo === 'ok' || tipo === 'cancelado') && vecesAntes === 0;
   if (cuenta) {
     contadorSesion++;
     sessionCountEl.textContent = contadorSesion;
@@ -789,7 +793,7 @@ function mostrarOk(data) {
       '<div class="result-code">' + data.tracking + '</div>' +
       '<div class="result-detail">El Sheet de Ventas ya marca este pedido como Cancelado — revísalo</div>' +
       '<span class="channel-badge">' + nombreCanal + '</span>';
-    agregarHistorial(data.tracking, 'cancelado', 'Cancelado');
+    agregarHistorial(data.tracking, 'cancelado', 'Cancelado', data.yaEntregado);   // (2-dic) cancelada que ya estaba entregada: tampoco suma
     return;
   }
   if (data.yaEntregado) {

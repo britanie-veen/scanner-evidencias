@@ -17,7 +17,7 @@ main{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:18px 28px
 .cab{background:var(--c);color:var(--ct);display:flex;align-items:center;gap:10px;padding:12px 16px}
 .cab .ico{display:none;display:flex;align-items:center;justify-content:center}
 .cab h2{margin:0;font-size:19px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-.cab .cnt{margin-left:auto;font-size:24px;font-weight:900;line-height:1;text-align:center} .cab .cnt small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.85}
+.cab .cnt.hoy{margin-left:auto;opacity:.85} .cab .cnt.hoy+.cnt{margin-left:18px} .cab .cnt{margin-left:auto;font-size:24px;font-weight:900;line-height:1;text-align:center} .cab .cnt small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.85}
 .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#555;font-weight:700;padding:10px 16px 4px}
 .actual{margin:10px 12px 0;border-radius:14px;padding:12px 14px;border:2px solid var(--border);background:var(--white)}
 .actual .lbl{padding:0 0 4px}
@@ -59,7 +59,7 @@ footer .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin
 <header><span class="logo">00</span><h1>Remisiones del almacén<small id="sub">cargando…</small></h1>
 <div class="kpis" id="kpis"></div></header>
 <main id="main"><div class="empty" style="grid-column:1/-1;color:var(--muted)">Cargando remisiones…</div></main>
-<footer><span>Cada remisión trae sus dos avances: Marketplace (columna Listo) y Tráfico (columna Entregado) · al 100% de Marketplace baja a «Por entregar»; al 100% de Tráfico sale del tablero · ML y Amazon salen el mismo día, los demás en 2 días hábiles</span><span>CERO HUMO. CERO ATAJOS.</span></footer>
+<footer><span>«Hoy escaneadas» = lo escaneado hoy por canal (se reinicia a medianoche) · los anillos son el avance de la remisión completa: Avance remisión (columna Listo) y Tráfico (columna Entregado) · al 100% de avance baja a «Por entregar»; al 100% de Tráfico sale del tablero · ML y Amazon salen el mismo día, los demás en 2 días hábiles</span><span>CERO HUMO. CERO ATAJOS.</span></footer>
 <script>
 const URL_MOTOR='https://script.google.com/macros/s/AKfycbzyt2_OBXDiGStpeyTAkQGBAG_wWGI_GP24swuGLcAI1S9LnCWwEmhPHQul2CGsDw/exec';
 const CANALES=[['ml','Mercado Libre','#FFE600','#0D0D0D'],['amazon','Amazon','#FF9900','#0D0D0D'],['tiktok','TikTok','#6A1B9A','#FFFFFF'],['shein','SHEIN','#111111','#FFFFFF'],['walmart','Walmart','#6EC6FF','#0D0D0D']];
@@ -79,7 +79,7 @@ function pct_(a,b){return b?Math.floor(a*100/b):0;}
 function ring_(a,b,lbl,color){const C=276.5;
   if(a==null)return '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/></svg><div class="ring-txt"><b>–</b><small>sin dato</small></div><div class="ring-lbl">'+lbl+'</div></div>';
   const p=pct_(a,b);return '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" class="bg"/><circle cx="55" cy="55" r="44" class="fg" style="stroke:'+color+';stroke-dasharray:'+C+';stroke-dashoffset:'+(C*(1-p/100)).toFixed(1)+'"/></svg><div class="ring-txt"><b>'+p+'%</b><small>'+a+' / '+b+'</small></div><div class="ring-lbl">'+lbl+'</div></div>';}
-function rings_(r){return '<div class="rings">'+ring_(r.esc,r.total,'Marketplace','#00A86B')+ring_(r.ent,r.total,'Tráfico','#1A6DFF')+'</div>';}
+function rings_(r){return '<div class="rings">'+ring_(r.esc,r.total,'Avance remisión','#00A86B')+ring_(r.ent,r.total,'Tráfico','#1A6DFF')+'</div>';}
 function pintar(d,odoo,od){
   const hoy=d.hoy,porCanal={};let abiertas=0,vencidas=0,tot=0,escT=0,entT=0,hayEnt=false;
   CANALES.forEach(function(c){porCanal[c[0]]={emp:[],traf:[],sinRem:0};});
@@ -97,13 +97,15 @@ function pintar(d,odoo,od){
       r.lim=limite_(r.canal,r.fecha);r.v=vence_(r.lim,hoy);P.emp.push(r);abiertas++;if(r.v.venc)vencidas++;});
     odoo=od.length;}
   const hechasHoy=Object.keys(d.escaneadasHoy||{}).reduce(function(s,k){return s+(d.escaneadasHoy[k]||0);},0);
-  document.getElementById('kpis').innerHTML='<div class="kpi glob"><div class="row">📦 Marketplace <i><b style="width:'+pct_(escT,tot)+'%;background:var(--green)"></b></i><em>'+pct_(escT,tot)+'%</em></div>'+(hayEnt?'<div class="row">🚚 Tráfico <i><b style="width:'+pct_(entT,tot)+'%;background:var(--blue)"></b></i><em>'+pct_(entT,tot)+'%</em></div>':'')+'<span>'+tot+' etiquetas en remisiones abiertas</span></div>'+
+  document.getElementById('kpis').innerHTML='<div class="kpi glob"><div class="row">📦 Remisiones abiertas <i><b style="width:'+pct_(escT,tot)+'%;background:var(--green)"></b></i><em>'+pct_(escT,tot)+'%</em></div>'+(hayEnt?'<div class="row">🚚 Tráfico <i><b style="width:'+pct_(entT,tot)+'%;background:var(--blue)"></b></i><em>'+pct_(entT,tot)+'%</em></div>':'')+'<span>'+tot+' etiquetas en remisiones abiertas</span></div>'+
     (odoo!=null?'<div class="kpi"><b>'+odoo+'</b><span>Abiertas en Odoo</span></div>':'')+'<div class="kpi"><b>'+abiertas+'</b><span>Por empacar</span></div><div class="kpi ok"><b>'+hechasHoy+'</b><span>Escaneadas hoy</span></div><div class="kpi'+(vencidas?' bad':'')+'"><b>'+vencidas+'</b><span>Vencidas</span></div>';
   document.getElementById('main').innerHTML=CANALES.map(function(c){
     const P=porCanal[c[0]];
     P.emp.sort(function(a,b){return a.lim<b.lim?-1:a.lim>b.lim?1:(a.rem<b.rem?-1:1);});
     P.traf.sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.rem<b.rem?-1:1);});
-    let h='<section class="tv"><div class="cab" style="background:'+c[2]+';color:'+c[3]+'"><h2>'+c[1]+'</h2><span class="cnt">'+P.emp.length+'<small>por empacar</small></span></div>';
+    // 🆕 (2-dic, notas de Karla): "hoy" por canal = contador diario del motor (se reinicia a medianoche); los anillos son el avance de la remisión completa.
+    const hoyCanal=Number((d.escaneadasHoy||{})[c[0]]||0);
+    let h='<section class="tv"><div class="cab" style="background:'+c[2]+';color:'+c[3]+'"><h2>'+c[1]+'</h2><span class="cnt hoy">'+hoyCanal+'<small>hoy escaneadas</small></span><span class="cnt">'+P.emp.length+'<small>por empacar</small></span></div>';
     if(!P.emp.length)h+=P.sinRem?'<div class="empty" style="color:var(--amber)"><div class="big-ok">'+P.sinRem+'</div>'+(P.sinRem===1?'guía':'guías')+' sin remisión<br>por escanear</div>':'<div class="empty"><div class="big-ok">✓</div>Todo escaneado</div>';
     else{const r=P.emp[0],emp=r.esc>0;
       h+='<div class="actual '+(emp?'mkp':'falta')+'"><div class="lbl">Remisión actual</div><div class="num">'+esc(r.rem)+'</div><div class="estado">'+(r.sinEtq?'! Sin etiquetas cargadas':emp?'📦 Empacando':'⏳ Por empezar')+'</div><span class="vence '+r.v.cls+'">'+r.v.txt+'</span>'+rings_(r)+'</div>';

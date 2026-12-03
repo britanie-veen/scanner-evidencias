@@ -469,7 +469,8 @@ const CHANNEL_LABELS = {
   tiktok: 'TIKTOK',
   ml:     'ML',
   amazon: 'AMAZON',
-  walmart: 'WALMART'   // (15-sep): FedEx, 34 digitos -> 12 (lo recorta el backend)
+  walmart: 'WALMART',  // (15-sep): FedEx, 34 digitos -> 12 (lo recorta el backend)
+  liverpool: 'LIVERPOOL'   // (3-dic): guia Estafeta de 22 caracteres
 };
 
 const input = document.getElementById('scan-input');
@@ -501,7 +502,7 @@ const HISTORIAL_MAX_FILAS = 300;
 // backend (?action=traficoSemana); nada se pierde al recargar y el lunes
 // arranca en cero solito. Se navega semana a semana con ◀ ▶.
 // Canales que se muestran, en este orden.
-const TRAFICO_CANALES = ['tiktok', 'ml', 'shein', 'amazon', 'walmart'];
+const TRAFICO_CANALES = ['tiktok', 'ml', 'shein', 'amazon', 'walmart', 'liverpool'];
 const MESES_ = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 let semanaOffset = 0;    // 0 = semana actual, -1 = la anterior, etc.
 let semanaData = null;   // respuesta de ?action=traficoSemana

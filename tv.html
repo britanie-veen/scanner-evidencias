@@ -100,7 +100,7 @@ function pintar(d,odoo,od){
     odoo=od.length;}
   const hechasHoy=Object.keys(d.escaneadasHoy||{}).reduce(function(s,k){return s+(d.escaneadasHoy[k]||0);},0);
   document.getElementById('kpis').innerHTML='<div class="kpi glob"><div class="row">📦 Remisiones abiertas <i><b style="width:'+pct_(escT,tot)+'%;background:var(--green)"></b></i><em>'+pct_(escT,tot)+'%</em></div>'+(hayEnt?'<div class="row">🚚 Tráfico <i><b style="width:'+pct_(entT,tot)+'%;background:var(--blue)"></b></i><em>'+pct_(entT,tot)+'%</em></div>':'')+'<span>'+tot+' etiquetas en remisiones abiertas</span></div>'+
-    (odoo!=null?'<div class="kpi"><b>'+odoo+'</b><span>Abiertas en Odoo</span></div>':'')+'<div class="kpi"><b>'+abiertas+'</b><span>Por empacar</span></div><div class="kpi ok"><b>'+hechasHoy+'</b><span>Escaneadas hoy</span></div><div class="kpi'+(vencidas?' bad':'')+'"><b>'+vencidas+'</b><span>Vencidas</span></div>';
+    (odoo!=null?'<div class="kpi"><b>'+odoo+'</b><span>Abiertas en Odoo<br>con pendiente por empacar</span></div>':'')+'<div class="kpi"><b>'+abiertas+'</b><span>Por empacar</span></div><div class="kpi ok"><b>'+hechasHoy+'</b><span>Escaneadas hoy</span></div><div class="kpi'+(vencidas?' bad':'')+'"><b>'+vencidas+'</b><span>Vencidas</span></div>';
   document.getElementById('main').innerHTML=CANALES.map(function(c){
     const P=porCanal[c[0]];
     P.emp.sort(function(a,b){return a.lim<b.lim?-1:a.lim>b.lim?1:(a.rem<b.rem?-1:1);});

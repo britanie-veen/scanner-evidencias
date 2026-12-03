@@ -62,7 +62,7 @@ footer .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin
 <footer><span>«Hoy escaneadas» = lo escaneado hoy por canal (se reinicia a medianoche) · los anillos son el avance de la remisión completa: Avance remisión (columna Listo) y Tráfico (columna Entregado) · al 100% de avance baja a «Por entregar»; al 100% de Tráfico sale del tablero · ML y Amazon salen el mismo día, los demás en 2 días hábiles</span><span>CERO HUMO. CERO ATAJOS.</span></footer>
 <script>
 const URL_MOTOR='https://script.google.com/macros/s/AKfycbzyt2_OBXDiGStpeyTAkQGBAG_wWGI_GP24swuGLcAI1S9LnCWwEmhPHQul2CGsDw/exec';
-const CANALES=[['ml','Mercado Libre','#FFE600','#0D0D0D'],['amazon','Amazon','#FF9900','#0D0D0D'],['tiktok','TikTok','#6A1B9A','#FFFFFF'],['shein','SHEIN','#111111','#FFFFFF'],['walmart','Walmart','#6EC6FF','#0D0D0D']];
+const CANALES=[['ml','Mercado Libre','#FFE600','#0D0D0D'],['amazon','Amazon','#FF9900','#0D0D0D'],['tiktok','TikTok','#6A1B9A','#FFFFFF'],['shein','SHEIN','#111111','#FFFFFF'],['walmart','Walmart','#6EC6FF','#0D0D0D'],['liverpool','Liverpool','#E10098','#FFFFFF']];
 const MISMO_DIA={ml:1,amazon:1};
 const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}

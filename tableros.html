@@ -346,7 +346,7 @@
       </div>
       <div class="et-kpis" id="et-kpis"></div>
     </div>
-    <h3 class="et">Cortes por prioridad <small>Mercado Libre y Amazon primero · el corte atrasado va antes que el de hoy · cada corte se imprime completo y una sola vez</small></h3>
+    <h3 class="et">Cortes por prioridad <small>Mercado Libre y Amazon primero · el corte atrasado va antes que el de hoy · cada corte se imprime completo y una sola vez · 🔒 se imprimen en orden: solo el primero sin imprimir</small></h3>
     <div class="pq-scroll"><table class="pq"><thead><tr><th>#</th><th class="nom">Subido</th><th>Canal</th><th class="nom">Remisión</th><th>Fecha límite</th><th>Corte</th><th>Etiquetas</th><th>📷 Evidencia</th><th class="nom">Quién</th><th></th></tr></thead><tbody id="et-body"><tr><td colspan="10" class="pq-vacio">Cargando…</td></tr></tbody></table></div>
     <div id="et-detalle"></div>
     <h3 class="et">🕘 Historial de etiquetas <small>últimos 45 días · aquí es el único lugar donde se puede volver a abrir un PDF</small></h3>
@@ -1610,6 +1610,7 @@ const Etiquetas = (function () {
   const CLAVE_AV = { TIKTOK: 'tiktok', ML: 'ml', AMAZON: 'amazon', SHEIN: 'shein', WALMART: 'walmart' };
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   let iniciado = false, libsListas = null, cortes = [], avance = {}, abierto = '', ocupado = false, pedidoEn = 0;
+  let turnoId = '';   // 🔒 (3-dic, acuerdo TOP noviembre): único corte que se puede imprimir = el primero sin imprimir de "Cortes por prioridad"
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function msg(txt, cls) { const m = $('et-msg'); m.className = 'et-msg ' + (cls || 'carga'); m.textContent = txt; }
@@ -1676,6 +1677,7 @@ const Etiquetas = (function () {
     if (ocupado) return;
     if (!quien()) { msg('Escribe tu nombre en "Quién sube" para registrar quién imprime.', 'err'); $('et-quien').focus(); return; }
     const c = cortes.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    if (!re && !c.impreso && turnoId && id !== turnoId && !progreso(c).completo) { msg('🔒 Ese corte todavía no toca. Imprime primero el corte número 1 de "Cortes por prioridad".', 'err'); return; }   // 🔒 (3-dic) candado: se imprime en orden
     if (!re && !confirm('Vas a imprimir el corte completo: ' + c.etiquetas + ' etiquetas de ' + NOMBRE[c.canal] + ' (' + c.remisiones.join(', ') + ').\n\nSolo se puede imprimir UNA vez desde aquí. ¿Continuar?')) return;
     const win = window.open('', '_blank');                 // se abre ya, para que el navegador no lo bloquee
     if (win) win.document.write('<p style="font-family:sans-serif;padding:24px">Preparando el PDF…</p>');
@@ -1730,6 +1732,9 @@ const Etiquetas = (function () {
     activos.sort(function (a, b) { return peso(a) - peso(b) || orden(a).localeCompare(orden(b)) || a.subido.localeCompare(b.subido); });
     let sinEv = 0, h = '';
     const remVistas = {};
+    const primero = activos.filter(function (c) { return !c.impreso && !progreso(c).completo; })[0];   // 🔒 (3-dic) candado: solo este se puede imprimir (un corte ya escaneado al 100% no estorba el turno)
+    turnoId = primero ? primero.id : '';
+    const turnoPos = primero ? activos.indexOf(primero) + 1 : 0;
     activos.forEach(function (c, i) {
       const p = progreso(c);
       const k = c.canal + '|' + c.remisiones.join(',');
@@ -1740,7 +1745,8 @@ const Etiquetas = (function () {
         '<td>' + (p.conDato ? p.esc + ' / ' + p.total + '<div class="et-bar"><i style="width:' + pct + '%"></i></div>' : '<span class="cero">sin dato</span>') + '</td>' +
         '<td class="nom">' + esc(c.quien) + '</td><td style="white-space:nowrap">' +
         (c.impreso ? '<span class="et-sello">🖨 Ya impreso</span> <button class="et-btn mini sec" data-re="' + esc(c.id) + '" title="Vuelve a abrir el PDF; queda contado como reimpresión">📄 Reimprimir</button> '
-                   : '<button class="et-btn mini" data-imp="' + esc(c.id) + '">🖨 Imprimir todas</button> ') +   // (1-dic) Reimprimir también aquí, no solo en el historial
+                   : ((c.id === turnoId || progreso(c).completo) ? '<button class="et-btn mini" data-imp="' + esc(c.id) + '">🖨 Imprimir todas</button> '
+                                       : '<button class="et-btn mini" disabled title="Imprime primero el corte ' + turnoPos + '">🔒 Primero el corte ' + turnoPos + '</button> ')) +   // (1-dic) Reimprimir también aquí, no solo en el historial
         '<button class="et-btn mini sec" data-ver="' + esc(c.id) + '">Ver</button></td></tr>';
     });
     $('et-body').innerHTML = h || '<tr><td colspan="10" class="pq-vacio">No hay cortes pendientes</td></tr>';

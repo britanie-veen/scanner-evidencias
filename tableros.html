@@ -183,7 +183,7 @@
   .av-pb i { display: block; height: 100%; background: #17A34A; }
   .av-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
   .d-shein { background: #111; } .d-tiktok { background: #25f4ee; box-shadow: 2px 0 0 #fe2c55; } .d-ml { background: #ffe600; border: 1px solid #d4bf00; }
-  .d-amazon { background: #ff9900; } .d-walmart { background: #0071ce; }
+  .d-amazon { background: #ff9900; } .d-walmart { background: #0071ce; } .d-liverpool { background: #E10098; }
   .av-limite { color: #E03131; font-weight: 700; }
   .av-btn.av-val { background: #17A34A; color: #fff; border-color: #17A34A; }
   .av-conf { background: #FFF7D6; border: 1px solid #F0D77A; border-radius: 12px; padding: 8px 12px; font-size: 12.5px; font-weight: 400; }
@@ -486,8 +486,8 @@
 
 <script>
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzyt2_OBXDiGStpeyTAkQGBAG_wWGI_GP24swuGLcAI1S9LnCWwEmhPHQul2CGsDw/exec';
-const CANALES = ['tiktok', 'ml', 'shein', 'amazon', 'walmart'];
-const LABELS = { tiktok: 'TikTok', ml: 'ML', shein: 'SHEIN', amazon: 'Amazon', walmart: 'Walmart' };
+const CANALES = ['tiktok', 'ml', 'shein', 'amazon', 'walmart', 'liverpool'];   // (3-dic) + Liverpool
+const LABELS = { tiktok: 'TikTok', ml: 'ML', shein: 'SHEIN', amazon: 'Amazon', walmart: 'Walmart', liverpool: 'Liverpool' };
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
@@ -1256,7 +1256,7 @@ const Paquetes = (function () {
    Lee ?action=avance (solo lectura). La franja se llena con lo mismo. */
 let envCargado = false;
 const Avance = (function () {
-  const NOM = { tiktok: 'TikTok', shein: 'SHEIN', ml: 'Mercado Libre', amazon: 'Amazon', walmart: 'Walmart' };
+  const NOM = { tiktok: 'TikTok', shein: 'SHEIN', ml: 'Mercado Libre', amazon: 'Amazon', walmart: 'Walmart', liverpool: 'Liverpool' };
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   let datos = null, canal = 'todos', pedidoEn = 0;
@@ -1281,7 +1281,7 @@ const Avance = (function () {
     });
   }
   function chips() {
-    $('av-chips').innerHTML = ['todos', 'tiktok', 'shein', 'ml', 'amazon', 'walmart'].map(function (k) {
+    $('av-chips').innerHTML = ['todos', 'tiktok', 'shein', 'ml', 'amazon', 'walmart', 'liverpool'].map(function (k) {
       return '<button class="chip-canal' + (k === canal ? ' active' : '') + '" type="button" data-c="' + k + '">' + (k === 'todos' ? 'Todos' : '<span class="av-dot d-' + k + '"></span>' + NOM[k]) + '</button>';
     }).join('');
   }
@@ -1401,9 +1401,9 @@ const Avance = (function () {
 const Salidas = (function () {
   const $ = function (id) { return document.getElementById(id); };
   const FILAS = [['imile_tiktok', 'iMile-TikTok'], ['imile_shein', 'iMile-Shein'], ['jt_shein', 'J&T-Shein'], ['ml', 'Mercado Libre'],
-    ['dhl_amazon', 'DHL-Amazon'], ['estafeta_amazon', 'ESTAFETA-Amazon'], ['amazon_amazon', 'Amazon-Amazon'], ['fedex_walmart', 'FedEx-Walmart']];
+    ['dhl_amazon', 'DHL-Amazon'], ['estafeta_amazon', 'ESTAFETA-Amazon'], ['amazon_amazon', 'Amazon-Amazon'], ['fedex_walmart', 'FedEx-Walmart'], ['estafeta_liverpool', 'ESTAFETA-Liverpool']];
   const COLS_TABLA = FILAS.concat([['ml_full', 'ML FULL'], ['amazon_fba', 'Amazon FBA']]);
-  const CANALES_EST = [['tiktok', 'TikTok'], ['shein', 'SHEIN'], ['ml', 'Mercado Libre'], ['amazon', 'Amazon'], ['walmart', 'Walmart']];
+  const CANALES_EST = [['tiktok', 'TikTok'], ['shein', 'SHEIN'], ['ml', 'Mercado Libre'], ['amazon', 'Amazon'], ['walmart', 'Walmart'], ['liverpool', 'Liverpool']];
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   let offset = 0, datos = null, pedidoEn = 0, iniciado = false, cargando = false;
 
@@ -1605,9 +1605,9 @@ const Etiquetas = (function () {
     'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
     'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', './js/etiquetas.js?v=20261130'];
   const CATALOGO_URL = 'https://britanie-veen.github.io/devoluciones-full-ml/catalogo.json';   // lo regenera GitHub Actions cada hora desde Odoo
-  const COLOR = { TIKTOK: ['#6A1B9A', '#fff'], ML: ['#FFE600', '#0D0D0D'], AMAZON: ['#FF9900', '#0D0D0D'], SHEIN: ['#111111', '#fff'], WALMART: ['#6EC6FF', '#0D0D0D'] };
-  const NOMBRE = { TIKTOK: 'TikTok', ML: 'Mercado Libre', AMAZON: 'Amazon', SHEIN: 'SHEIN', WALMART: 'Walmart' };
-  const CLAVE_AV = { TIKTOK: 'tiktok', ML: 'ml', AMAZON: 'amazon', SHEIN: 'shein', WALMART: 'walmart' };
+  const COLOR = { TIKTOK: ['#6A1B9A', '#fff'], ML: ['#FFE600', '#0D0D0D'], AMAZON: ['#FF9900', '#0D0D0D'], SHEIN: ['#111111', '#fff'], WALMART: ['#6EC6FF', '#0D0D0D'], LIVERPOOL: ['#E10098', '#fff'] };
+  const NOMBRE = { TIKTOK: 'TikTok', ML: 'Mercado Libre', AMAZON: 'Amazon', SHEIN: 'SHEIN', WALMART: 'Walmart', LIVERPOOL: 'Liverpool' };
+  const CLAVE_AV = { TIKTOK: 'tiktok', ML: 'ml', AMAZON: 'amazon', SHEIN: 'shein', WALMART: 'walmart', LIVERPOOL: 'liverpool' };
   const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   let iniciado = false, libsListas = null, cortes = [], avance = {}, abierto = '', ocupado = false, pedidoEn = 0;
   let turnoId = '';   // 🔒 (3-dic, acuerdo TOP noviembre): único corte que se puede imprimir = el primero sin imprimir de "Cortes por prioridad"

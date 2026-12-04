@@ -259,7 +259,7 @@
   h3.et { font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; margin: 26px 0 8px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
   h3.et small { font-size: 11px; font-weight: 300; letter-spacing: 0; text-transform: none; color: var(--muted); }
   .et-canal { display: inline-block; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 10px; }
-  .et-bar { height: 8px; background: var(--border); border-radius: 5px; overflow: hidden; min-width: 110px; margin-top: 4px; } .et-bar i { display: block; height: 100%; background: var(--green); }
+  .et-bar { height: 8px; background: var(--border); border-radius: 5px; overflow: hidden; min-width: 110px; margin-top: 4px; } .et-bar i { display: block; height: 100%; background: var(--green); } .et-bar.tra i { background: #1c7ed6; }
   .et-lim.roja { color: var(--red); font-weight: 900; } .et-lim.verde { color: #17A34A; font-weight: 900; }
   .et-sello { display: inline-block; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 12px; background: #E3F7EE; color: var(--green); margin-right: 6px; }
   .et-pri { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--black); color: var(--white); font-size: 11px; font-weight: 900; align-items: center; justify-content: center; }
@@ -347,7 +347,7 @@
       <div class="et-kpis" id="et-kpis"></div>
     </div>
     <h3 class="et">Cortes por prioridad <small>Mercado Libre y Amazon primero · el corte atrasado va antes que el de hoy · cada corte se imprime completo y una sola vez</small></h3>
-    <div class="pq-scroll"><table class="pq"><thead><tr><th>#</th><th class="nom">Subido</th><th>Canal</th><th class="nom">Remisión</th><th>Fecha límite</th><th>Corte</th><th>Etiquetas</th><th>📷 Evidencia</th><th class="nom">Quién</th><th></th></tr></thead><tbody id="et-body"><tr><td colspan="10" class="pq-vacio">Cargando…</td></tr></tbody></table></div>
+    <div class="pq-scroll"><table class="pq"><thead><tr><th>#</th><th class="nom">Subido</th><th>Canal</th><th class="nom">Remisión</th><th>Fecha límite</th><th>Corte</th><th>Etiquetas</th><th>📷 Evidencia</th><th>🚚 Tráfico</th><th class="nom">Quién</th><th></th></tr></thead><tbody id="et-body"><tr><td colspan="10" class="pq-vacio">Cargando…</td></tr></tbody></table></div>
     <div id="et-detalle"></div>
     <h3 class="et">🕘 Historial de etiquetas <small>últimos 45 días · aquí es el único lugar donde se puede volver a abrir un PDF</small></h3>
     <div class="pq-scroll"><table class="pq"><thead><tr><th class="nom">Subido</th><th>Canal</th><th class="nom">Remisión</th><th>Corte</th><th>Etiquetas</th><th class="nom">Impreso</th><th class="nom">Quién subió</th><th></th></tr></thead><tbody id="et-hist"><tr><td colspan="8" class="pq-vacio">Cargando…</td></tr></tbody></table></div>
@@ -1712,13 +1712,13 @@ const Etiquetas = (function () {
     return '<span class="et-lim">' + t + '</span>';
   }
   function progreso(c) {            // etiquetas escaneadas / totales de las remisiones del corte (según Avance)
-    let hechas = 0, tot = 0, conDato = false; const faltan = [];
+    let hechas = 0, tot = 0, conDato = false, ents = 0, conEnt = false; const faltan = [];   // (4-dic, Britanie): + cuántas ya salieron por Tráfico (columna Entregado de Ventas)
     c.remisiones.forEach(function (rm) {
       const a = avance[CLAVE_AV[c.canal] + '|' + rm]; if (!a) return;
-      conDato = true; hechas += a.esc; tot += a.total;
+      conDato = true; hechas += a.esc; tot += a.total; if (a.ent != null) { conEnt = true; ents += a.ent; }
       (a.faltan || []).forEach(function (l) { faltan.push({ n: l.n || '', guia: l.guia || l.pedido || '' }); });
     });
-    return { conDato: conDato, esc: hechas, total: tot, faltan: faltan, completo: conDato && tot > 0 && hechas >= tot };
+    return { conDato: conDato, esc: hechas, total: tot, ent: ents, conEnt: conEnt, faltan: faltan, completo: conDato && tot > 0 && hechas >= tot };
   }
   function numeroCorte(c) {         // "Corte 2" = segundo corte de ese canal ese día
     const dia = diaMX(c.subido);
@@ -1740,16 +1740,17 @@ const Etiquetas = (function () {
       const p = progreso(c);
       const k = c.canal + '|' + c.remisiones.join(',');
       if (p.conDato && !remVistas[k]) { remVistas[k] = 1; sinEv += Math.max(0, p.total - p.esc); }
-      const pct = p.total ? Math.round(p.esc * 100 / p.total) : 0;
+      const pct = p.total ? Math.round(p.esc * 100 / p.total) : 0, pctT = p.total ? Math.round(p.ent * 100 / p.total) : 0;
       h += '<tr><td><span class="et-pri">' + (i + 1) + '</span></td><td class="nom">' + cuando(c.subido) + '</td><td>' + chip(c.canal) + '</td><td class="nom">' + esc(c.remisiones.join(', ')) + '</td><td>' + limiteTxt(c.limite, p.completo) + '</td>' +
         '<td>Corte ' + numeroCorte(c) + '</td><td>' + c.etiquetas + '</td>' +
         '<td>' + (p.conDato ? p.esc + ' / ' + p.total + '<div class="et-bar"><i style="width:' + pct + '%"></i></div>' : '<span class="cero">sin dato</span>') + '</td>' +
+        '<td>' + (p.conDato && p.conEnt ? p.ent + ' / ' + p.total + '<div class="et-bar tra"><i style="width:' + pctT + '%"></i></div>' : '<span class="cero">sin dato</span>') + '</td>' +
         '<td class="nom">' + esc(c.quien) + '</td><td style="white-space:nowrap">' +
         (c.impreso ? '<span class="et-sello">🖨 Ya impreso</span> <button class="et-btn mini sec" data-re="' + esc(c.id) + '" title="Vuelve a abrir el PDF; queda contado como reimpresión">📄 Reimprimir</button> '
                    : '<button class="et-btn mini" data-imp="' + esc(c.id) + '">🖨 Imprimir todas</button> ') +   // (1-dic) Reimprimir también aquí, no solo en el historial
         '<button class="et-btn mini sec" data-ver="' + esc(c.id) + '">Ver</button></td></tr>';
     });
-    $('et-body').innerHTML = h || '<tr><td colspan="10" class="pq-vacio">No hay cortes pendientes</td></tr>';
+    $('et-body').innerHTML = h || '<tr><td colspan="11" class="pq-vacio">No hay cortes pendientes</td></tr>';
 
     const deHoy = cortes.filter(function (c) { return diaMX(c.subido) === hoy; });
     $('et-kpis').innerHTML =
@@ -1791,7 +1792,7 @@ const Etiquetas = (function () {
         fetch(APPS_SCRIPT_URL + '?action=avance', { redirect: 'follow' }).then(function (x) { return x.json(); }).catch(function () { return null; })]);
       lista = r[0]; av = r[1];
     } catch (e) {}
-    if (!lista || !lista.ok) { $('et-body').innerHTML = '<tr><td colspan="10" class="pq-vacio">No se pudo leer el motor' + (lista && lista.error ? ': ' + esc(lista.error) : '') + '</td></tr>'; return; }
+    if (!lista || !lista.ok) { $('et-body').innerHTML = '<tr><td colspan="11" class="pq-vacio">No se pudo leer el motor' + (lista && lista.error ? ': ' + esc(lista.error) : '') + '</td></tr>'; return; }
     cortes = lista.cortes || [];
     avance = {};
     ((av && av.remisiones) || []).forEach(function (x) { avance[x.canal + '|' + String(x.rem).toUpperCase()] = x; });

@@ -260,7 +260,7 @@
   h3.et small { font-size: 11px; font-weight: 300; letter-spacing: 0; text-transform: none; color: var(--muted); }
   .et-canal { display: inline-block; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 10px; }
   .et-bar { height: 8px; background: var(--border); border-radius: 5px; overflow: hidden; min-width: 110px; margin-top: 4px; } .et-bar i { display: block; height: 100%; background: var(--green); }
-  .et-lim.roja { color: var(--red); font-weight: 900; }
+  .et-lim.roja { color: var(--red); font-weight: 900; } .et-lim.verde { color: #17A34A; font-weight: 900; }
   .et-sello { display: inline-block; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 12px; background: #E3F7EE; color: var(--green); margin-right: 6px; }
   .et-pri { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--black); color: var(--white); font-size: 11px; font-weight: 900; align-items: center; justify-content: center; }
   .et-detalle { border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
@@ -1703,7 +1703,8 @@ const Etiquetas = (function () {
     return DIAS[f.getDay()] + ' ' + f.getDate() + ' ' + MESES[f.getMonth()] + ' ' + hora;
   }
   function chip(canal) { const c = COLOR[canal] || ['#eee', '#000']; return '<span class="et-canal" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(NOMBRE[canal] || canal) + '</span>'; }
-  function limiteTxt(lim) {
+  function limiteTxt(lim, completo) {
+    if (completo) return '<span class="et-lim verde">✔ completa</span>';   // (4-dic) ya escaneada: no es vencida aunque la fecha haya pasado
     if (!lim) return '<span class="cero">—</span>';
     const hoy = diaMX(new Date().toISOString()), f = new Date(lim + 'T12:00:00'), t = DIAS[f.getDay()] + ' ' + f.getDate() + ' ' + MESES[f.getMonth()];
     if (lim < hoy) return '<span class="et-lim roja">⚠ vencida · ' + t + '</span>';
@@ -1725,7 +1726,8 @@ const Etiquetas = (function () {
   }
   function pintar() {
     const hoy = diaMX(new Date().toISOString());
-    const activos = cortes.filter(function (c) { return !c.impreso || !progreso(c).completo; });
+    // (4-dic, Britanie): un corte 100 % escaneado sale de pendientes aunque nadie lo haya marcado impreso (antes pedía las dos cosas y se quedaba "vencido")
+    const activos = cortes.filter(function (c) { return !progreso(c).completo; });
     const peso = function (c) { return (c.canal === 'ML' || c.canal === 'AMAZON') ? 0 : 1; };
     const orden = function (c) { return c.limite || diaMX(c.subido); };
     activos.sort(function (a, b) { return peso(a) - peso(b) || orden(a).localeCompare(orden(b)) || a.subido.localeCompare(b.subido); });
@@ -1739,7 +1741,7 @@ const Etiquetas = (function () {
       const k = c.canal + '|' + c.remisiones.join(',');
       if (p.conDato && !remVistas[k]) { remVistas[k] = 1; sinEv += Math.max(0, p.total - p.esc); }
       const pct = p.total ? Math.round(p.esc * 100 / p.total) : 0;
-      h += '<tr><td><span class="et-pri">' + (i + 1) + '</span></td><td class="nom">' + cuando(c.subido) + '</td><td>' + chip(c.canal) + '</td><td class="nom">' + esc(c.remisiones.join(', ')) + '</td><td>' + limiteTxt(c.limite) + '</td>' +
+      h += '<tr><td><span class="et-pri">' + (i + 1) + '</span></td><td class="nom">' + cuando(c.subido) + '</td><td>' + chip(c.canal) + '</td><td class="nom">' + esc(c.remisiones.join(', ')) + '</td><td>' + limiteTxt(c.limite, p.completo) + '</td>' +
         '<td>Corte ' + numeroCorte(c) + '</td><td>' + c.etiquetas + '</td>' +
         '<td>' + (p.conDato ? p.esc + ' / ' + p.total + '<div class="et-bar"><i style="width:' + pct + '%"></i></div>' : '<span class="cero">sin dato</span>') + '</td>' +
         '<td class="nom">' + esc(c.quien) + '</td><td style="white-space:nowrap">' +

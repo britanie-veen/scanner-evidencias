@@ -405,7 +405,7 @@
         <div id="sal-body"></div>
       </div>
     </div>
-    <p class="nota">Paquetes que <b>salieron por Tráfico</b> (escaneados por Rodrigo) por día y paquetería, con la columna FECHA DE ENTREGA de Ventas. <b>Full y FBA</b> salen del Reporte histórico de envíos (día de colecta, piezas declaradas). <b>Excel</b> descarga el mes en el formato del reporte de Rodrigo (semanas en bloques, Resultado por día, estatus del mes y pestaña HORAS FULL vacía para llenar a mano). Mismo dato que la hoja Prueba NOVIEMBRE; se actualiza cada 5 minutos.</p>
+    <p class="nota">Paquetes que <b>salieron por Tráfico</b> (escaneados por Rodrigo) por día y paquetería, con la columna FECHA DE ENTREGA de Ventas. Solo cuenta lo que Rodrigo escanea: Full y FBA no se incluyen. <b>Excel</b> descarga el mes en el formato del reporte de Rodrigo (semanas en bloques, Resultado por día, estatus del mes y pestaña HORAS FULL vacía para llenar a mano). Mismo dato que la hoja Prueba NOVIEMBRE; se actualiza cada 5 minutos.</p>
   </div>
 
   <!-- PAQUETES (6-nov-2026): control de paquetes por canal -->
@@ -1402,7 +1402,9 @@ const Salidas = (function () {
   const $ = function (id) { return document.getElementById(id); };
   const FILAS = [['imile_tiktok', 'iMile-TikTok'], ['imile_shein', 'iMile-Shein'], ['jt_shein', 'J&T-Shein'], ['ml', 'Mercado Libre'],
     ['dhl_amazon', 'DHL-Amazon'], ['estafeta_amazon', 'ESTAFETA-Amazon'], ['amazon_amazon', 'Amazon-Amazon'], ['fedex_walmart', 'FedEx-Walmart'], ['estafeta_liverpool', 'ESTAFETA-Liverpool']];
-  const COLS_TABLA = FILAS.concat([['ml_full', 'ML FULL'], ['amazon_fba', 'Amazon FBA']]);
+  // (8-dic-2026, Britanie): Salidas cuenta SOLO lo que Rodrigo escanea en Tráfico. Full y FBA (piezas del Sheet de Juanjo) ya no se muestran ni se suman.
+  const INCLUIR_FULL = false;
+  const COLS_TABLA = INCLUIR_FULL ? FILAS.concat([['ml_full', 'ML FULL'], ['amazon_fba', 'Amazon FBA']]) : FILAS;
   const CANALES_EST = [['tiktok', 'TikTok'], ['shein', 'SHEIN'], ['ml', 'Mercado Libre'], ['amazon', 'Amazon'], ['walmart', 'Walmart'], ['liverpool', 'Liverpool']];
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   let offset = 0, datos = null, pedidoEn = 0, iniciado = false, cargando = false;
@@ -1413,7 +1415,7 @@ const Salidas = (function () {
   function fmtDia(iso) { const p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
   function fmt(n) { return Number(n || 0).toLocaleString('es-MX'); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function fullDia(iso) { return (datos.full && datos.full[iso]) || { ml_full: [], amazon_fba: [] }; }
+  function fullDia(iso) { return (INCLUIR_FULL && datos.full && datos.full[iso]) || { ml_full: [], amazon_fba: [] }; }
   function sumaFull(iso, tipo) { return fullDia(iso)[tipo].reduce(function (a, x) { return a + Number(x.pzas || 0); }, 0); }
 
   // Días del mes a mostrar: lunes a sábado hasta hoy (o todo el mes si ya pasó); domingo solo si tuvo salidas.
@@ -1423,7 +1425,7 @@ const Salidas = (function () {
     for (let d = new Date(ini); claveMes(d) === mes; d.setDate(d.getDate() + 1)) {
       const iso = fechaKey_(d);
       if (iso > hoy) break;
-      const tiene = (datos.dias && datos.dias[iso]) || (datos.full && datos.full[iso]);
+      const tiene = (datos.dias && datos.dias[iso]) || (INCLUIR_FULL && datos.full && datos.full[iso]);
       if (d.getDay() === 0 && !tiene) continue;
       out.push(iso);
     }
@@ -1472,6 +1474,7 @@ const Salidas = (function () {
     h += '</tbody><tfoot><tr><td class="nom">Total</td>' + ['pedidos', 'enviados', 'escaneados', 'pendientes', 'cancelados', 'sin_stock'].map(function (k) { return '<td>' + fmt(te[k]) + '</td>'; }).join('') + '</tr></tfoot></table></div>';
 
     // Full y FBA del mes
+    if (INCLUIR_FULL) {
     h += '<h3 class="pq">Full y FBA del mes</h3><div class="pq-scroll"><table class="pq"><thead><tr><th class="nom">Tipo</th><th>Envíos</th><th>Piezas declaradas</th><th>Puestas a la venta</th><th>Rechazadas</th></tr></thead><tbody>';
     [['ml_full', 'Mercado Libre FULL'], ['amazon_fba', 'Amazon FBA']].forEach(function (par) {
       const t = resumenFull(par[0]);
@@ -1479,6 +1482,7 @@ const Salidas = (function () {
     });
     h += '</tbody></table></div>';
     if (datos.errores && datos.errores.juanjo) h += '<p class="sal-estado" style="margin-top:8px;color:var(--red)">Full/FBA sin datos: ' + esc(datos.errores.juanjo) + '</p>';
+    }
     body.innerHTML = h;
   }
   function resumenFull(tipo) {
@@ -1500,7 +1504,7 @@ const Salidas = (function () {
     if (!datos || datos.error || !datos.dias) { $('sal-estado').textContent = 'No se pudo leer el motor' + (datos && datos.error ? ': ' + datos.error : ''); pintar(); return; }
     let paquetes = 0; Object.keys(datos.dias).forEach(function (f) { Object.keys(datos.dias[f]).forEach(function (k) { paquetes += datos.dias[f][k]; }); });
     const errs = Object.keys(datos.errores || {}).filter(function (k) { return k !== 'juanjo'; });
-    $('sal-estado').textContent = fmt(paquetes) + ' paquetes por Tráfico · ' + fmt(datos.enviosFull || 0) + ' envíos Full/FBA' + (errs.length ? ' · ⚠ ' + errs.map(function (k) { return k + ': ' + datos.errores[k]; }).join(' · ') : '');
+    $('sal-estado').textContent = fmt(paquetes) + ' paquetes por Tráfico' + (INCLUIR_FULL ? ' · ' + fmt(datos.enviosFull || 0) + ' envíos Full/FBA' : '') + (errs.length ? ' · ⚠ ' + errs.map(function (k) { return k + ': ' + datos.errores[k]; }).join(' · ') : '');
     $('sal-dl').disabled = false;
     pintar();
   }
@@ -1532,10 +1536,12 @@ const Salidas = (function () {
           const extra = (par[0] === 'imile_tiktok') ? Number(dd.imile_tiktok || 0) + Number(dd.imile_shein || 0) : '';
           filas.push([fechaDe(iso), par[1], n, extra]); fechas.push([w, filas.length - 1]);
         });
+        if (INCLUIR_FULL) {
         const nFull = Math.max(2, ff.ml_full.length);
         for (let i = 0; i < nFull; i++) { const n = ff.ml_full[i] ? Number(ff.ml_full[i].pzas) : 0; total += n; filas.push([fechaDe(iso), 'Mercado Libre FULL', n, '']); fechas.push([w, filas.length - 1]); }
         const fba = sumaFull(iso, 'amazon_fba'); total += fba;
         filas.push([fechaDe(iso), 'Amazon FBA', fba, '']); fechas.push([w, filas.length - 1]);
+        }
         filas.push(['Resultado', '', total, '']);
         filas.push(['', '', '', '']);
       });
@@ -1560,8 +1566,10 @@ const Salidas = (function () {
       Object.keys(te).forEach(function (k) { te[k] += Number(e[k] || 0); });
     });
     aoa.push(['Total', te.pedidos, te.enviados, te.escaneados, te.pendientes, te.cancelados, te.sin_stock]);
+    if (INCLUIR_FULL) {
     aoa.push([], ['Full y FBA del mes'], ['Tipo', 'Envíos', 'Piezas declaradas', 'Puestas a la venta', 'Rechazadas']);
     [['ml_full', 'Mercado Libre FULL'], ['amazon_fba', 'Amazon FBA']].forEach(function (par) { const t = resumenFull(par[0]); aoa.push([par[1], t.envios, t.pzas, t.puestas, t.rech]); });
+    }
     const ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true });
     fechas.forEach(function (p) { const ref = XLSX.utils.encode_cell({ r: p[1], c: p[0] * ANCHO }); if (ws[ref]) ws[ref].z = 'dd/mm/yyyy'; });
     ws['!cols'] = []; for (let c = 0; c < nCols; c++) ws['!cols'].push({ wch: (c % ANCHO === 1) ? 20 : (c % ANCHO === 4 ? 3 : 13) });

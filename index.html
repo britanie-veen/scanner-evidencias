@@ -1565,7 +1565,12 @@ function esCodigoInservible(codigo) {
   if (currentChannel === 'walmart') return !/^\d{12}$/.test(codigo) || !fedexCheckOk(codigo);
   if (currentChannel === 'liverpool') return !/^[0-9A-Z]{22}$/.test(codigo);   // (3-dic) solo la guia Estafeta completa
   if (currentChannel !== 'amazon') return false;
-  return !/^[A-Za-z][A-Za-z0-9]{8}$/.test(codigo);
+  // (10-dic-2026, Karla): las etiquetas FBM ya entran al Scanner. Su codigo bueno es el de barras grande
+  // "TBM" + 12 digitos (ej. TBM787885313009), que es lo que Ventas guarda en Identificador. Los 4 cuadritos
+  // de abajo de esa etiqueta traen OTRA referencia de 9 caracteres (ej. EYSCLmK6n) que no esta en Ventas:
+  // por eso de 9 caracteres solo se aceptan los que empiezan con P o N (Flex, igual que Trafico) y con
+  // cualquier otro se sigue escaneando hasta que la camara agarre el TBM.
+  return !(/^[PN][A-Za-z0-9]{8}$/.test(codigo) || /^TBM\d{12}$/.test(codigo));
 }
 
 // Las etiquetas FBM traen una referencia que empieza con F (ej. Fr6wh21NN).
@@ -1591,7 +1596,7 @@ async function onScanSuccess(raw) {
           : 'Ese código no sirve.\nApunta al código de barras GRANDE de FedEx (el de en medio).')
       : (currentChannel === 'liverpool')
       ? 'Ese código no sirve.\nApunta al código de barras LARGO del costado de la guía de Estafeta (gira el celular).'
-      : 'Ese código no sirve (es de la paquetería).\nApunta al código de Amazon.';
+      : 'Ese código no sirve.\nApunta al código de Amazon.\nSi la etiqueta es FBM, al código de barras que dice TBM.';
     return;
   }
 

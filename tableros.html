@@ -1773,7 +1773,8 @@ const Etiquetas = (function () {
     cortes.slice().sort(function (a, b) { return b.subido.localeCompare(a.subido); }).forEach(function (c) {
       hh += '<tr><td class="nom">' + cuando(c.subido) + '</td><td>' + chip(c.canal) + '</td><td class="nom">' + esc(c.remisiones.join(', ')) + '</td><td>Corte ' + numeroCorte(c) + '</td><td>' + c.etiquetas + '</td>' +
         '<td class="nom">' + (c.impreso ? cuando(c.impreso) + (c.impresoPor ? ' · ' + esc(c.impresoPor) : '') + (c.reimpresiones ? ' · ' + c.reimpresiones + ' reimpr.' : '') : '<span class="cero">sin imprimir</span>') + '</td>' +
-        '<td class="nom">' + esc(c.quien) + '</td><td>' + (c.impreso ? '<button class="et-btn mini sec" data-re="' + esc(c.id) + '">📄 Reimprimir / abrir PDF</button>' : '') + '</td></tr>';
+        '<td class="nom">' + esc(c.quien) + '</td><td>' + (c.impreso ? '<button class="et-btn mini sec" data-re="' + esc(c.id) + '">📄 Reimprimir / abrir PDF</button>'
+          : (progreso(c).completo ? '<button class="et-btn mini sec" data-re="' + esc(c.id) + '" title="Corte ya escaneado que nunca se imprimió desde aquí: abre el PDF y lo deja como impreso">🖨 Imprimir / abrir PDF</button>' : '')) + '</td></tr>';   // (10-dic) un corte 100 % escaneado sale de pendientes; si nunca se imprimió no había por dónde abrir su PDF (Walmart S13289)
     });
     $('et-hist').innerHTML = hh || '<tr><td colspan="8" class="pq-vacio">Todavía no se ha subido ningún corte</td></tr>';
     pintarDetalle();

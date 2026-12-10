@@ -318,7 +318,7 @@
       <div class="av-scroll"><table class="av-tabla"><thead><tr><th>Remisión</th><th>Canal</th><th>Fecha de venta</th><th>Fecha límite</th><th>Avance</th><th>Escaneadas</th><th>Faltan</th><th>Piezas que faltan</th></tr></thead>
         <tbody id="av-body"><tr><td colspan="8" class="av-estado">Cargando…</td></tr></tbody></table></div>
     </div>
-    <p class="nota"><b>Escaneada</b> = ya tiene foto (estado Listo). Las canceladas no cuentan. Una etiqueta con varios SKU cuenta una vez. <b>N°</b> = lugar de la etiqueta dentro de su remisión, en el orden de la hoja de Ventas. <b>Fecha límite</b> = 3 días hábiles (lunes a viernes) después de la fecha de venta. Se actualiza sola cada 3 minutos.</p>
+    <p class="nota"><b>Escaneada</b> = ya tiene foto (estado Listo). Las canceladas no cuentan. Una etiqueta con varios SKU cuenta una vez. <b>N°</b> = lugar de la etiqueta dentro de su remisión, en el orden de la hoja de Ventas. <b>Fecha límite</b> = 2 días hábiles (lunes a viernes) después de la fecha de venta en TikTok y SHEIN; 3 en los demás canales. Se actualiza sola cada 3 minutos.</p>
   </div>
 
   <!-- ENVÍOS -->
@@ -1267,7 +1267,9 @@ const Avance = (function () {
   // fecha con el día primero: "lunes 16 de noviembre" (regla de Britanie, 10-nov)
   function fdia(iso) { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MES[d.getMonth()]; }
   // 🆕 (10-nov): fecha límite = 3 días hábiles (lunes a viernes) después de la fecha de venta. Regla de Britanie.
-  function limite(f) { if (!f) return ''; const d = new Date(f + 'T12:00:00'); let n = 0; while (n < 3) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; } return iso(d); }
+  // (10-dic) TikTok y SHEIN: 2 días hábiles, igual que las etiquetas y la TV (pedido de Karla, 9-dic).
+  const DIAS_LIMITE = { tiktok: 2, shein: 2 };
+  function limite(f, canal) { if (!f) return ''; const dias = DIAS_LIMITE[canal] || 3; const d = new Date(f + 'T12:00:00'); let n = 0; while (n < dias) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; } return iso(d); }
   function fcorta(f) { const d = new Date(f + 'T12:00:00'); const s = DIAS[d.getDay()] + ' ' + d.getDate(); return s.charAt(0).toUpperCase() + s.slice(1); }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function cargar() {
@@ -1306,7 +1308,7 @@ const Avance = (function () {
     // 🆕 (13-nov): Urgentes = la fecha límite más cercana (hoy o después) entre las remisiones abiertas.
     // Las ya vencidas no la tapan (ésas viven en Atraso / Más vieja abierta); solo se cuentan al final.
     const hoyISO = iso(new Date());
-    const conLim = ab.map(function (r) { return { r: r, lim: limite(r.fecha) }; });
+    const conLim = ab.map(function (r) { return { r: r, lim: limite(r.fecha, r.canal) }; });
     const porVenir = conLim.filter(function (x) { return x.lim >= hoyISO; }).sort(function (a, b) { return a.lim < b.lim ? -1 : a.lim > b.lim ? 1 : 0; });
     const limUrg = porVenir.length ? porVenir[0].lim : '';
     const vencidas = conLim.length - porVenir.length;
@@ -1330,7 +1332,7 @@ const Avance = (function () {
     if (!filas.length) { $('av-body').innerHTML = '<tr><td colspan="8" class="av-estado">No hay remisiones en ese periodo.</td></tr>'; return; }
     $('av-body').innerHTML = filas.map(function (r) {
       const p = r.total ? Math.round(r.esc / r.total * 100) : 0, k = r.canal + '|' + r.rem;
-      let h = '<tr class="fila" data-k="' + esc(k) + '"><td><b>' + esc(r.rem) + '</b></td><td><span class="av-dot d-' + r.canal + '"></span>' + NOM[r.canal] + '</td><td>' + fdia(r.fecha) + '</td><td class="av-limite">' + fdia(limite(r.fecha)) + '</td>' +
+      let h = '<tr class="fila" data-k="' + esc(k) + '"><td><b>' + esc(r.rem) + '</b></td><td><span class="av-dot d-' + r.canal + '"></span>' + NOM[r.canal] + '</td><td>' + fdia(r.fecha) + '</td><td class="av-limite">' + fdia(limite(r.fecha, r.canal)) + '</td>' +
         '<td><div class="av-pb"><i style="width:' + p + '%"></i></div></td><td>' + fmt(r.esc) + ' / ' + fmt(r.total) + ' · ' + p + '%</td>' +
         '<td class="' + (r.faltan.length ? 'av-falta' : 'av-listo') + '">' + (r.faltan.length ? fmt(r.faltan.length) : '✔ completa') + '</td><td>' + (r.faltan.length ? fmt(r.piezas - r.pz_esc) : '') + '</td></tr>';
       if (abiertos.has(k) && r.faltan.length) h += '<tr class="av-det"><td colspan="8">' + listaFaltan(r, true) + '</td></tr>';
@@ -1374,7 +1376,7 @@ const Avance = (function () {
     const r = datos.remisiones.filter(function (x) { return x.canal + '|' + x.rem === k; })[0]; if (!r) return;
     const w = window.open('', '_blank'); if (!w) return;
     w.document.write('<!doctype html><meta charset="utf-8"><title>Faltan · ' + esc(r.rem) + '</title><style>body{font-family:Montserrat,Arial,sans-serif;padding:20px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left}h2{margin:0 0 4px}</style>' +
-      '<h2>Remisión ' + esc(r.rem) + ' · ' + NOM[r.canal] + '</h2><p>Venta: ' + fdia(r.fecha) + ' · <b style="color:#E03131">Fecha límite: ' + fdia(limite(r.fecha)) + '</b> · faltan ' + r.faltan.length + ' de ' + r.total + ' etiquetas</p>' + listaFaltan(r, false) + '<script>print()<\/script>');
+      '<h2>Remisión ' + esc(r.rem) + ' · ' + NOM[r.canal] + '</h2><p>Venta: ' + fdia(r.fecha) + ' · <b style="color:#E03131">Fecha límite: ' + fdia(limite(r.fecha, r.canal)) + '</b> · faltan ' + r.faltan.length + ' de ' + r.total + ' etiquetas</p>' + listaFaltan(r, false) + '<script>print()<\/script>');
     w.document.close();
   }
   function iniciar() {
